@@ -12,3 +12,6 @@ cyd/*.bin
 !web/data/
 web/data/index.json
 !web/data/index.js
+
+# local UI screenshots
+web/shots/

@@ -109,7 +109,22 @@ main{flex:1;padding:18px}
 .empty{color:var(--dim);text-align:center;padding:40px}
 footer{color:var(--dim);font-size:11.5px;text-align:center;padding:18px}
 
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 @media(max-width:720px){
   .builder{grid-template-columns:1fr}
   .brand .sub{display:none}
+  header.top{padding:12px 12px 8px}
+  main{padding:14px 12px}
+  .tabs{gap:3px;padding:4px}
+  .tabs button{min-width:0;padding:6px 2px}
+  .tabs button b{font-size:11px;white-space:normal;text-align:center}
+  .tabs button span{font-size:8.5px}
+  /* chips become one swipeable row instead of a wall */
+  .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    margin:0 -12px 14px;padding:0 12px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto}
+  .grid{grid-template-columns:1fr}
 }

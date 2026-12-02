@@ -19,6 +19,7 @@ Get-ChildItem -Path $RepoRoot -Recurse -Filter *.md -File | ForEach-Object {
   $rel = $_.FullName.Substring($RepoRoot.Length + 1).Replace('\','/')
   $top = ($rel -split '/')[0]
   if ($skipDirs -contains $top) { return }
+  if ($_.Name -like '*.it.md') { return }   # skip Italian translations (duplicates)
 
   $raw = Get-Content -Raw $_.FullName
   if (-not $raw) { return }
@@ -41,7 +42,13 @@ Get-ChildItem -Path $RepoRoot -Recurse -Filter *.md -File | ForEach-Object {
   $snippets = $snippets | Select-Object -First 25
 
   # Plain-text preview for search (strip code + markdown noise).
-  $text = ($raw -replace '(?s)```.*?```','' -replace '[#>*`|\-]',' ')
+  $text = $raw -replace '(?s)```.*?```',''            # code blocks
+  $text = $text -replace '(?s)<!--.*?-->',''           # html comments
+  $text = $text -replace '<[^>]+>',' '                 # html tags (badges, <p align>)
+  $text = $text -replace '!\[[^\]]*\]\([^)]*\)',''     # markdown images
+  $text = $text -replace '\[([^\]]*)\]\([^)]*\)','$1'  # links -> link text
+  $text = $text -replace '[^\x00-\x7F]',' '            # emoji / box-drawing art
+  $text = $text -replace '[#>*`|\-=_]',' '
   $text = ($text -replace '\s+',' ').Trim()
   $preview = $text.Substring(0, [Math]::Min(400, $text.Length))
 

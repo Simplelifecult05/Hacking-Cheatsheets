@@ -12,12 +12,19 @@
   const esc = (s) => (s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   /* ---------------- tabs ---------------- */
+  function showView(v) {
+    const b = document.querySelector(`#tabs button[data-view="${v}"]`); if (!b) return;
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    document.querySelectorAll(".view").forEach((x) => x.classList.toggle("active", x.id === "view-" + v));
+  }
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
-    const v = b.dataset.view;
-    document.querySelectorAll(".view").forEach((x) => x.classList.toggle("active", x.id === "view-" + v));
+    showView(b.dataset.view);
+    history.replaceState(null, "", "#" + b.dataset.view);
   });
+  // Deep links: index.html#builder, #llm, #cyd
+  window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
+  if (location.hash) showView(location.hash.slice(1));
 
   /* ---------------- copy (delegated) ---------------- */
   document.addEventListener("click", (e) => {
@@ -211,4 +218,6 @@
   /* ---------------- boot ---------------- */
   renderChips(); renderResults(); renderToolList(); renderBuilder();
   $(".brand .sub").textContent = entries.length + " cheatsheets · Yami Yami toolkit · authorized testing";
+  document.querySelectorAll(".sheet-count").forEach((n) => (n.textContent = `all ${entries.length} cheatsheets`));
+  $("#q").placeholder = `Search ${entries.length} cheatsheets — tools, commands, techniques…`;
 })();

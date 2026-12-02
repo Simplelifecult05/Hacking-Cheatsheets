@@ -3,7 +3,7 @@
 > *Yami Yami no Mi — the darkness that swallows every power into one.*
 
 An easy-to-use console built on top of the **Hacking-Cheatsheets** repo. It turns
-170 markdown cheatsheets into a searchable app, adds a **command builder**, an
+130 markdown cheatsheets into a searchable app, adds a **command builder**, an
 **LLM prompt-injection test lab**, and a smooth **Cheap Yellow Display (CYD)**
 firmware-flash workflow — each section named for the One Piece villain whose
 power matches what it does.
@@ -18,7 +18,7 @@ power matches what it does.
 
 | Module | Villain | Power → why it fits | Runtime |
 |---|---|---|---|
-| **Reference** (`web/`) | **Katakuri** | Kenbunshoku foresight — *sees everything*; look up any command across 170 sheets | Browser only |
+| **Reference** (`web/`) | **Katakuri** | Kenbunshoku foresight — *sees everything*; look up any command across 130 sheets | Browser only |
 | **Command Builder** (`web/`) | **Caesar Clown** | Mad scientist — *forges custom weapons*; builds the exact `nmap`/`ffuf`/`hashcat`/… command | Browser only |
 | **LLM Lab** (`llm-pentest/`) | **Doflamingo** | Ito Ito strings — *puppet-controls anyone*; prompt-injection/jailbreak probes that score a chatbot | PowerShell 7 (or Python) |
 | **CYD Flash** (`cyd/`) | **Enel** | Goro Goro lightning — *El Thor*; flashes HaleHound-CYD onto an ESP32 CYD | Browser or PowerShell |
