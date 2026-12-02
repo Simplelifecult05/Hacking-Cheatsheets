@@ -37,6 +37,13 @@ function Send($ctx, [int]$code, [byte[]]$body, [string]$type) {
   if ($ctx.Request.HttpMethod -ne 'HEAD') { $r.OutputStream.Write($body, 0, $body.Length) }
   $r.Close()
 }
+# For HTML, pin relative links to the file's own folder so it works at any URL (/, deep path, behind a tunnel).
+function Read-Html([string]$full, [string]$webPath) {
+  $dir = ($webPath -replace '[^/]+$', '')
+  $txt = [IO.File]::ReadAllText($full)
+  if ($txt -notmatch '(?i)<base ') { $txt = $txt -replace '(?i)(<head[^>]*>)', "`$1`n<base href=`"$dir`">" }
+  [Text.Encoding]::UTF8.GetBytes($txt)
+}
 $deny = { param($ctx, $code, $msg) Send $ctx $code ([Text.Encoding]::UTF8.GetBytes($msg)) 'text/plain; charset=utf-8' }
 
 try {
@@ -45,15 +52,15 @@ try {
     try {
       if ($ctx.Request.HttpMethod -notin 'GET','HEAD') { & $deny $ctx 405 'Method not allowed'; continue }
       $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
-      if ($Routes.ContainsKey($path)) {                     # redirect (not rewrite) so relative links resolve
-        $ctx.Response.StatusCode = 302; $ctx.Response.RedirectLocation = $Routes[$path]; $ctx.Response.Close(); continue
-      }
+      $webPath = if ($Routes.ContainsKey($path)) { $Routes[$path] } else { $path }   # clean URL -> real file
+      $path = $webPath
       if ($path -match '(^|/)\.') { & $deny $ctx 404 'Not found'; continue }          # hidden files/dirs
       $full = [IO.Path]::GetFullPath((Join-Path $Root $path.TrimStart('/')))
       if (-not $full.StartsWith($Root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { & $deny $ctx 404 'Not found'; continue }
       $ext = [IO.Path]::GetExtension($full).ToLowerInvariant()
       if (-not $Types.ContainsKey($ext) -or -not (Test-Path -LiteralPath $full -PathType Leaf)) { & $deny $ctx 404 'Not found'; continue }
-      Send $ctx 200 ([IO.File]::ReadAllBytes($full)) $Types[$ext]
+      $body = if ($ext -eq '.html') { Read-Html $full $webPath } else { [IO.File]::ReadAllBytes($full) }
+      Send $ctx 200 $body $Types[$ext]
       "{0} {1} {2}" -f (Get-Date -Format HH:mm:ss), $ctx.Request.HttpMethod, $path
     } catch { try { & $deny $ctx 500 'Server error' } catch {} }
   }
