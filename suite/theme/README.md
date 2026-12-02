@@ -6,8 +6,10 @@ future CYD firmware.
 | File | What it is | Edit it? |
 |---|---|---|
 | `themes.json` | Per-section villain, colors, click "laugh" | ✅ yes |
-| `sprites.json` | 16×16 pixel-art emblems (power symbols, not character art) | ✅ yes |
-| `build-theme.ps1` | Generates everything below and checks every sprite is a valid 16×16 grid | — |
+| `sprites.json` | 32×32 pixel-art emblems (power symbols, not character art) | ✅ yes |
+| `draw-sprites.ps1` | Draws the emblems from shapes and rewrites `sprites.json` | optional |
+| `build-theme.ps1` | Generates everything below and checks every sprite is a valid grid | — |
+| `cyd-preview.html` | Simulated 240×320 CYD screens in true RGB565 colour | open it |
 | `../web/data/theme.css` | Per-section CSS variables | ❌ generated |
 | `../web/data/theme.js` | Palettes + sprite grids for the browser | ❌ generated |
 | `cyd/blackbeard_theme.h` | RGB565 palettes + indexed sprites for ESP32 | ❌ generated |
@@ -15,6 +17,10 @@ future CYD firmware.
 After editing either JSON file:
 ```powershell
 pwsh ./build-theme.ps1
+```
+To redraw the emblems from their shapes (overwrites hand edits to `sprites.json`):
+```powershell
+pwsh ./draw-sprites.ps1; pwsh ./build-theme.ps1
 ```
 
 ## Sections
@@ -27,9 +33,15 @@ pwsh ./build-theme.ps1
 | CYD Flash | Enel | electric yellow | lightning bolt | distant lightning | spark |
 
 ## Sprite format
-Each pixel is one character: `.` transparent, `a` accent, `b` accent2,
-`w` light, `k` dark. Colors come from the section, so one sprite recolors with
-the theme. The skull logo follows whichever section is active.
+32×32 grid. Each pixel is one character: `.` transparent, `a` accent,
+`b` accent2, `w` light, `k` dark, `s` shade, `h` highlight. Shade and highlight
+are worked out automatically from each section's accents. Colors come from the
+section, so one sprite recolors with the theme. The skull logo follows whichever
+section is active.
+
+On the web, section headers show sprites at 64 px (exactly 2×, pixel-sharp).
+Tab and logo icons are smaller, so they render smoothly; otherwise the
+1-pixel strings and sparks would disappear when shrunk.
 
 ## Performance and accessibility (web)
 - Animations only use `transform`/`opacity`, which the browser renders cheaply.
@@ -41,8 +53,10 @@ the theme. The skull logo follows whichever section is active.
 - If `theme.js` fails to load, the app still works, just without sprites.
 
 ## Using it on a CYD (ESP32 + TFT_eSPI)
-The header holds sprites as palette indexes (256 bytes each, about 1.3 KB total),
-so firmware can recolor per section exactly like the web app:
+The header packs sprites as 4-bit palette indexes, two pixels per byte
+(512 bytes each, 2.5 KB for all five). Firmware can recolor per section exactly
+like the web app. Open `cyd-preview.html` to see the screens in the panel's real
+16-bit colour before you flash anything.
 
 ```cpp
 #include <TFT_eSPI.h>
@@ -51,13 +65,13 @@ so firmware can recolor per section exactly like the web app:
 TFT_eSPI tft;
 void drawHeader(bb_section s) {
   tft.fillScreen(BB_BG);
-  bb_draw_sprite(tft, bb_section_sprite[s], 8, 8, 3, s);   // 48x48 on screen
+  bb_draw_sprite(tft, bb_section_sprite[s], 8, 8, 2, s);   // 64x64 on screen
   tft.setTextColor(bb_palette[s][1], BB_BG);
   tft.drawString(bb_villain[s], 64, 16, 4);
 }
 ```
 `bb_draw_sprite` merges same-color runs into single `fillRect` calls, so a
-sprite draws in a few dozen calls instead of 256.
+sprite draws in a few hundred calls instead of 1,024.
 
 > The web app itself does not run on a CYD. This header is for firmware you
 > build. The board still runs HaleHound-CYD unless you flash your own.

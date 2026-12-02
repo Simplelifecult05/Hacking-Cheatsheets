@@ -24,8 +24,9 @@
     const color = (ch) => {
       if (ch === "w") return BASE.text;
       if (ch === "k") return BASE.dark;
-      if (t) return ch === "a" ? t.accent : t.accent2;          // fixed colours (tabs, headers)
-      return ch === "a" ? "var(--accent)" : "var(--accent2)";  // follows the active section (logo)
+      const key = { a: "accent", b: "accent2", s: "shade", h: "highlight" }[ch];
+      if (t) return t[key];                                    // fixed colours (tabs, headers)
+      return `var(--${key})`;                                  // follows the active section (logo)
     };
     let rects = "";
     rows.forEach((row, y) => {

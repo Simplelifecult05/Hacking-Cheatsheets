@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blackbeard — CYD screen preview</title>
+<style>
+  body{margin:0;background:#05070a;color:#8a99ad;font:13px -apple-system,"Segoe UI",sans-serif;padding:20px}
+  h1{color:#e8edf3;font-size:16px;margin:0 0 4px}
+  p{margin:0 0 16px}
+  .row{display:flex;gap:18px;flex-wrap:wrap}
+  figure{margin:0;text-align:center}
+  canvas{width:240px;height:320px;image-rendering:pixelated;border-radius:6px;
+    box-shadow:0 0 0 8px #e5c100,0 0 0 9px #222,0 10px 30px rgba(0,0,0,.6)}
+  figcaption{margin-top:16px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>CYD screen preview (240×320, RGB565)</h1>
+<p>Every colour is quantised to 16-bit RGB565 exactly as <code>blackbeard_theme.h</code> stores it. Sprites are drawn 1:1 (32 px) in the menu and 2× (64 px) on section screens, matching <code>bb_draw_sprite(..., scale)</code>.</p>
+<div class="row" id="row"></div>
+<script src="../web/data/theme.js"></script>
+<script>
+(function () {
+  const T = window.BB_THEME, order = ["reference", "builder", "llm", "cyd"];
+  // hex -> RGB565 -> back to 8-bit, i.e. what the panel can actually show
+  const q = (hex) => {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    const r5 = r >> 3, g6 = g >> 2, b5 = b >> 3;
+    return `rgb(${(r5 << 3) | (r5 >> 2)},${(g6 << 2) | (g6 >> 4)},${(b5 << 3) | (b5 >> 2)})`;
+  };
+  const pal = (s) => { const t = T.sections[s]; return { a: q(t.accent), b: q(t.accent2), w: q(T.base.text), k: q(T.base.dark), s: q(t.shade), h: q(t.highlight) }; };
+  const BG = q(T.base.bg), CARD = q(T.base.card), TEXT = q(T.base.text);
+
+  function sprite(ctx, name, x, y, scale, p) {       // same run-merging as the firmware helper
+    T.sprites[name].forEach((row, r) => {
+      for (let c = 0; c < row.length;) {
+        const ch = row[c]; let run = 1;
+        while (c + run < row.length && row[c + run] === ch) run++;
+        if (ch !== ".") { ctx.fillStyle = p[ch]; ctx.fillRect(x + c * scale, y + r * scale, run * scale, scale); }
+        c += run;
+      }
+    });
+  }
+  function screen(caption, draw) {
+    const fig = document.createElement("figure"), cv = document.createElement("canvas");
+    cv.width = 240; cv.height = 320;
+    const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, 240, 320); draw(ctx);
+    fig.append(cv, Object.assign(document.createElement("figcaption"), { textContent: caption }));
+    document.getElementById("row").append(fig);
+  }
+
+  // Main menu: skull header + one card per villain
+  screen("Main menu", (ctx) => {
+    sprite(ctx, "blackbeard", 8, 6, 1, pal("reference"));
+    ctx.fillStyle = TEXT; ctx.font = "bold 17px sans-serif"; ctx.fillText("BLACKBEARD", 48, 28);
+    ctx.fillStyle = q(T.sections.reference.accent); ctx.fillRect(8, 44, 224, 1);
+    order.forEach((s, i) => {
+      const t = T.sections[s], p = pal(s), y = 54 + i * 65;
+      ctx.fillStyle = CARD; ctx.fillRect(8, y, 224, 58);
+      ctx.fillStyle = p.a; ctx.fillRect(8, y, 3, 58);
+      if (i === 0) { ctx.strokeStyle = p.a; ctx.lineWidth = 1; ctx.strokeRect(8.5, y + .5, 223, 57); }
+      sprite(ctx, t.sprite, 18, y + 13, 1, p);
+      ctx.fillStyle = p.a; ctx.font = "bold 15px sans-serif"; ctx.fillText(t.villain, 60, y + 26);
+      ctx.fillStyle = TEXT; ctx.font = "12px sans-serif"; ctx.fillText(t.role, 60, y + 44);
+    });
+  });
+
+  // One title screen per section, sprite at 2x
+  order.forEach((s) => {
+    const t = T.sections[s], p = pal(s);
+    screen(t.villain + " · " + t.role, (ctx) => {
+      ctx.fillStyle = p.a; ctx.fillRect(0, 0, 240, 4);
+      sprite(ctx, t.sprite, 88, 40, 2, p);
+      ctx.textAlign = "center";
+      ctx.fillStyle = p.a; ctx.font = "bold 22px sans-serif"; ctx.fillText(t.villain, 120, 140);
+      ctx.fillStyle = TEXT; ctx.font = "14px sans-serif"; ctx.fillText(t.role, 120, 162);
+      ctx.fillStyle = CARD; ctx.fillRect(20, 250, 200, 44);
+      ctx.fillStyle = p.a; ctx.fillRect(20, 250, 200, 44);
+      ctx.fillStyle = q(t.onAccent); ctx.font = "bold 15px sans-serif"; ctx.fillText(t.laugh + "!", 120, 278);
+    });
+  });
+})();
+</script>
+</body>
+</html>
