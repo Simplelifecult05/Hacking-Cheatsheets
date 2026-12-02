@@ -1,0 +1,14 @@
+# local harness config (may hold endpoint details) and run outputs
+llm-pentest/config.json
+report.md
+report.json
+**/report.md
+**/report.json
+# firmware binaries
+cyd/*.bin
+
+# generated search index: the repo-root .gitignore blocks all data/ dirs, but the
+# app needs index.js to run from a clone — re-include it (skip the json byproduct).
+!web/data/
+web/data/index.json
+!web/data/index.js

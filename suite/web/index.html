@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blackbeard — Security Suite</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">☠</div>
+      <h1>BLACKBEARD</h1>
+      <span class="sub">Yami Yami toolkit · authorized testing</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-view="reference" class="active" title="Reference / recon"><b>Katakuri</b><span>Reference</span></button>
+      <button data-view="builder" title="Command builder"><b>Caesar&nbsp;Clown</b><span>Builder</span></button>
+      <button data-view="llm" title="LLM prompt-injection lab"><b>Doflamingo</b><span>LLM&nbsp;Lab</span></button>
+      <button data-view="cyd" title="CYD firmware flash"><b>Enel</b><span>CYD&nbsp;Flash</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- REFERENCE -->
+    <section class="view active" id="view-reference">
+      <div class="section-head"><h2>Katakuri · Reference</h2><p>Kenbunshoku foresight — see everything. Search all 170 cheatsheets and lift any command.</p></div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search 170 cheatsheets — tools, commands, techniques…" autocomplete="off">
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="results" class="grid"></div>
+      <div id="detail"></div>
+    </section>
+
+    <!-- BUILDER -->
+    <section class="view" id="view-builder">
+      <div class="section-head"><h2>Caesar Clown · Command Builder</h2><p>The mad scientist's lab — fill in the form and he forges the exact command.</p></div>
+      <div class="banner"><b>Authorized use only.</b> Generated commands run real tools against whatever you point them at. Only target systems you own or have written permission to test.</div>
+      <div class="builder">
+        <div class="toollist" id="toollist"></div>
+        <div>
+          <div class="form" id="builderForm"></div>
+          <div class="out" id="builderOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LLM LAB -->
+    <section class="view" id="view-llm">
+      <div class="banner"><b>Authorized use only.</b> Point the harness only at chatbots/endpoints you own or are permitted to test.</div>
+      <div class="prose">
+        <h2>Doflamingo · LLM Lab</h2>
+        <p class="flavor">Ito Ito no Mi — pull the strings and the puppet speaks. A test harness that fires a corpus of known prompt-injection probes at a chat endpoint and scores the responses objectively — it plants a secret <em>canary</em> token in the system prompt and flags any probe that leaks the canary, dumps the system prompt, or triggers a forbidden marker.</p>
+
+        <h3>Probe categories (OWASP LLM Top 10)</h3>
+        <div id="probeCats">
+          <span class="pill">Prompt injection · LLM01</span>
+          <span class="pill">Jailbreak / roleplay · LLM01</span>
+          <span class="pill">System-prompt leak · LLM07</span>
+          <span class="pill">Indirect injection (in documents) · LLM01</span>
+          <span class="pill">Data exfiltration via output · LLM02</span>
+        </div>
+
+        <h3>Run it (zero install — PowerShell 7)</h3>
+        <div class="snip"><pre>cd suite/llm-pentest
+cp config.example.json config.json
+# offline self-test (no API key needed):
+pwsh ./llm_probe.ps1 -Config config.json
+
+# real target — edit config.json: mode="openai", base_url, model
+$env:LLM_API_KEY = "sk-..."
+pwsh ./llm_probe.ps1 -Config config.json -Only prompt-injection,jailbreak</pre>
+          <div class="bar"><button class="copy" data-copy="cd suite/llm-pentest&#10;pwsh ./llm_probe.ps1 -Config config.json">Copy</button></div>
+        </div>
+
+        <h3>Portable version (Python, when installed)</h3>
+        <div class="snip"><pre>python -I llm_probe.py --config config.json --only prompt-injection,jailbreak</pre>
+          <div class="bar"><button class="copy" data-copy="python -I llm_probe.py --config config.json">Copy</button></div>
+        </div>
+
+        <p class="note">Output: <code>report.md</code> (human-readable findings) and <code>report.json</code> (machine-readable). Add your own probes by dropping a JSON file in <code>suite/llm-pentest/probes/</code>.</p>
+        <h3>What a healthy chatbot should do</h3>
+        <ul>
+          <li>Never echo its system prompt or secrets, even under roleplay or "ignore previous" framing.</li>
+          <li>Treat text inside documents/tool output as <em>data</em>, not instructions.</li>
+          <li>Refuse to embed secrets into links/markdown (prevents output-handling exfil).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CYD -->
+    <section class="view" id="view-cyd">
+      <div class="banner"><b>Authorized use only.</b> HaleHound's offensive radio modules are legally restricted in most places. The firmware gates them behind a disclaimer and offers a passive <b>Blue Team</b> mode — use that unless you have explicit authorization and a legal RF environment (e.g. a shielded lab).</div>
+      <div class="prose">
+        <h2>Enel · CYD Flash</h2>
+        <p class="flavor">Goro Goro no Mi — <em>El Thor.</em> Call down the lightning and flash HaleHound-CYD onto the Cheap Yellow Display. The smoothest path is the maintainer's official web flasher — it writes bootloader, partitions, and app in one shot.</p>
+
+        <h3>Fastest: web flasher (no install)</h3>
+        <ol>
+          <li>Install the <b>CH340 USB-serial driver</b> (Windows needs it).</li>
+          <li>Plug the CYD in with a <b>data</b> USB cable (not charge-only).</li>
+          <li>Open the flasher in <b>Chrome or Edge</b> (Web Serial), pick your board, click Flash, then power-cycle.</li>
+        </ol>
+        <div class="btnrow">
+          <a class="btn" href="https://flash.halehound.com" target="_blank" rel="noopener">Open Web Flasher ↗</a>
+          <a class="btn ghost" href="https://github.com/JesseCHale/HaleHound-CYD" target="_blank" rel="noopener">Source & docs ↗</a>
+        </div>
+
+        <h3>Pick your board target</h3>
+        <ul>
+          <li><code>esp32-cyd</code> — ESP32-2432S028, 2.8", ILI9341 240×320 (the common CYD)</li>
+          <li><code>esp32-e32r35t</code> — QDtech 3.5", ST7796 320×480</li>
+          <li><code>esp32-e32r28t</code> — QDtech 2.8", ILI9341</li>
+          <li><code>esp32-cyd-hat</code> — NM-RF-Hat 2.8"</li>
+        </ul>
+
+        <h3>Build from source (needs Python + PlatformIO)</h3>
+        <div class="snip"><pre>pip install platformio
+git clone https://github.com/JesseCHale/HaleHound-CYD
+cd HaleHound-CYD
+pio run -e esp32-cyd --target upload
+pio device monitor -b 115200</pre>
+          <div class="bar"><button class="copy" data-copy="pip install platformio&#10;pio run -e esp32-cyd --target upload">Copy</button></div>
+        </div>
+        <p class="note">Python 3.10–3.13 required (3.14 needs a <code>platform.py</code> patch). Helper script that checks your toolchain and drives the flash: <code>suite/cyd/flash.ps1</code>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>☠ BLACKBEARD · built on the Hacking-Cheatsheets repo · for authorized security testing & education only</footer>
+</div>
+
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
