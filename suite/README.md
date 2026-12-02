@@ -53,6 +53,12 @@ Or just open the web flasher: <https://flash.halehound.com>. See [`cyd/README.md
 
 ---
 
+## Theme
+Each section has its own villain color, a pixel-art sprite, an ambient backdrop,
+and a click effect. The copy button answers with the villain's laugh. Colors and
+sprites live in [`theme/`](theme/README.md) and also export as an RGB565 header
+for CYD firmware. All motion respects reduced-motion and never blocks a click.
+
 ## Design notes
 - **Zero new dependencies.** The app is plain HTML/CSS/JS; the harness and
   helpers are PowerShell 7 (a portable Python harness ships alongside).

@@ -1,0 +1,10 @@
+{
+  "_comment": "Blackbeard theme palette: the single source of truth. Run build-theme.ps1 to regenerate web/data/theme.css + theme.js and cyd/blackbeard_theme.h. RGB565 values are computed, never hand-written.",
+  "base": { "bg": "#0b0f14", "card": "#161e28", "text": "#e8edf3", "dark": "#1a2230" },
+  "sections": {
+    "reference": { "villain": "Katakuri",     "role": "Reference",       "sprite": "katakuri",   "laugh": "Foreseen", "accent": "#e23b4e", "accent2": "#ff8a6b", "ambient": "#e23b4e", "onAccent": "#ffffff" },
+    "builder":   { "villain": "Caesar Clown", "role": "Command Builder", "sprite": "caesar",     "laugh": "Shurororo", "accent": "#2fbf71", "accent2": "#8dff6b", "ambient": "#39ff14", "onAccent": "#06140b" },
+    "llm":       { "villain": "Doflamingo",   "role": "LLM Lab",         "sprite": "doflamingo", "laugh": "Fufufu",   "accent": "#ff3d9a", "accent2": "#ff86c8", "ambient": "#ff2d95", "onAccent": "#1a0610" },
+    "cyd":       { "villain": "Enel",         "role": "CYD Flash",       "sprite": "enel",       "laugh": "Yahahaha", "accent": "#f5c518", "accent2": "#ffe564", "ambient": "#ffd400", "onAccent": "#1a1400" }
+  }
+}

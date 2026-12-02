@@ -11,11 +11,63 @@
   };
   const esc = (s) => (s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  /* ---------------- theme: sprites, ambiance, bursts ----------------
+     Purely cosmetic. If theme.js is missing, everything still works. */
+  const THEME = window.BB_THEME || { sections: {}, sprites: {}, size: 16 };
+  const BASE = THEME.base || { text: "#e8edf3", dark: "#1a2230" };
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 16x16 pixel grid -> SVG. Same-colour horizontal runs merge into one <rect> to keep the DOM tiny.
+  function spriteSVG(name, section) {
+    const rows = THEME.sprites[name]; if (!rows) return "";
+    const t = section && THEME.sections[section];
+    const color = (ch) => {
+      if (ch === "w") return BASE.text;
+      if (ch === "k") return BASE.dark;
+      if (t) return ch === "a" ? t.accent : t.accent2;          // fixed colours (tabs, headers)
+      return ch === "a" ? "var(--accent)" : "var(--accent2)";  // follows the active section (logo)
+    };
+    let rects = "";
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length;) {
+        const ch = row[x]; let run = 1;
+        while (x + run < row.length && row[x + run] === ch) run++;
+        if (ch !== ".") rects += `<rect x="${x}" y="${y}" width="${run}" height="1" style="fill:${color(ch)}"/>`;
+        x += run;
+      }
+    });
+    const n = THEME.size || 16;
+    return `<svg viewBox="0 0 ${n} ${n}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${rects}</svg>`;
+  }
+  document.querySelectorAll(".sprite[data-sprite]").forEach((n) => { n.innerHTML = spriteSVG(n.dataset.sprite, n.dataset.section); });
+
+  function applyTheme(v) {
+    if (!THEME.sections[v]) return;
+    document.body.dataset.theme = v;
+    const s = document.querySelector(`#view-${v} .head-sprite`);
+    if (s && !reduceMotion) {                 // villain "powers up" on entry
+      s.classList.remove("power"); void s.offsetWidth; s.classList.add("power");
+      setTimeout(() => s.classList.remove("power"), 650);
+    }
+  }
+
+  // Signature click effect per villain. pointer-events:none + auto-removal = never blocks a click.
+  let bursts = 0;
+  document.addEventListener("pointerdown", (e) => {
+    if (reduceMotion || bursts >= 6 || !e.target.closest("button, .btn, .chip, .card")) return;
+    const b = document.createElement("span");
+    b.className = "burst burst-" + (document.body.dataset.theme || "reference");
+    b.style.left = e.clientX + "px"; b.style.top = e.clientY + "px";
+    document.body.appendChild(b); bursts++;
+    setTimeout(() => { b.remove(); bursts--; }, 800);
+  }, { passive: true });
+
   /* ---------------- tabs ---------------- */
   function showView(v) {
     const b = document.querySelector(`#tabs button[data-view="${v}"]`); if (!b) return;
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".view").forEach((x) => x.classList.toggle("active", x.id === "view-" + v));
+    applyTheme(v);
   }
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -29,11 +81,12 @@
   /* ---------------- copy (delegated) ---------------- */
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".copy"); if (!b) return;
-    const text = b.dataset.copy;
-    navigator.clipboard.writeText(text).then(() => {
-      const old = b.textContent; b.textContent = "Copied ✓"; b.classList.add("done");
-      setTimeout(() => { b.textContent = old; b.classList.remove("done"); }, 1200);
-    });
+    const label = b.dataset.label || (b.dataset.label = b.textContent);   // remember the real label once
+    const t = THEME.sections[document.body.dataset.theme];
+    const reset = (ms) => { clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = label; b.classList.remove("done"); }, ms); };
+    navigator.clipboard.writeText(b.dataset.copy).then(() => {
+      b.textContent = (t ? t.laugh + "! " : "Copied ") + "✓"; b.classList.add("done"); reset(1200);
+    }, () => { b.textContent = "Copy failed"; reset(1500); });
   });
 
   /* ---------------- reference ---------------- */

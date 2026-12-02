@@ -5,27 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blackbeard — Security Suite</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="data/theme.css">
 </head>
-<body>
+<body data-theme="reference">
+<div id="fx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app">
   <header class="top">
     <div class="brand">
-      <div class="logo">☠</div>
+      <div class="logo"><i class="sprite" data-sprite="blackbeard"></i></div>
       <h1>BLACKBEARD</h1>
       <span class="sub">Yami Yami toolkit · authorized testing</span>
     </div>
     <nav class="tabs" id="tabs">
-      <button data-view="reference" class="active" title="Reference / recon"><b>Katakuri</b><span>Reference</span></button>
-      <button data-view="builder" title="Command builder"><b>Caesar&nbsp;Clown</b><span>Builder</span></button>
-      <button data-view="llm" title="LLM prompt-injection lab"><b>Doflamingo</b><span>LLM&nbsp;Lab</span></button>
-      <button data-view="cyd" title="CYD firmware flash"><b>Enel</b><span>CYD&nbsp;Flash</span></button>
+      <button data-view="reference" class="active" title="Reference / recon"><i class="sprite" data-sprite="katakuri" data-section="reference"></i><b>Katakuri</b><span>Reference</span></button>
+      <button data-view="builder" title="Command builder"><i class="sprite" data-sprite="caesar" data-section="builder"></i><b>Caesar&nbsp;Clown</b><span>Builder</span></button>
+      <button data-view="llm" title="LLM prompt-injection lab"><i class="sprite" data-sprite="doflamingo" data-section="llm"></i><b>Doflamingo</b><span>LLM&nbsp;Lab</span></button>
+      <button data-view="cyd" title="CYD firmware flash"><i class="sprite" data-sprite="enel" data-section="cyd"></i><b>Enel</b><span>CYD&nbsp;Flash</span></button>
     </nav>
   </header>
 
   <main>
     <!-- REFERENCE -->
     <section class="view active" id="view-reference">
-      <div class="section-head"><h2>Katakuri · Reference</h2><p>Kenbunshoku foresight — see everything. Search <span class="sheet-count">every cheatsheet</span> and lift any command.</p></div>
+      <div class="section-head"><h2 class="has-sprite"><i class="sprite head-sprite" data-sprite="katakuri" data-section="reference"></i>Katakuri · Reference</h2><p>Kenbunshoku foresight — see everything. Search <span class="sheet-count">every cheatsheet</span> and lift any command.</p></div>
       <div class="search">
         <input id="q" type="search" placeholder="Search cheatsheets — tools, commands, techniques…" autocomplete="off">
       </div>
@@ -36,7 +38,7 @@
 
     <!-- BUILDER -->
     <section class="view" id="view-builder">
-      <div class="section-head"><h2>Caesar Clown · Command Builder</h2><p>The mad scientist's lab — fill in the form and he forges the exact command.</p></div>
+      <div class="section-head"><h2 class="has-sprite"><i class="sprite head-sprite" data-sprite="caesar" data-section="builder"></i>Caesar Clown · Command Builder</h2><p>The mad scientist's lab — fill in the form and he forges the exact command.</p></div>
       <div class="banner"><b>Authorized use only.</b> Generated commands run real tools against whatever you point them at. Only target systems you own or have written permission to test.</div>
       <div class="builder">
         <div class="toollist" id="toollist"></div>
@@ -51,7 +53,7 @@
     <section class="view" id="view-llm">
       <div class="banner"><b>Authorized use only.</b> Point the harness only at chatbots/endpoints you own or are permitted to test.</div>
       <div class="prose">
-        <h2>Doflamingo · LLM Lab</h2>
+        <h2 class="has-sprite"><i class="sprite head-sprite" data-sprite="doflamingo" data-section="llm"></i>Doflamingo · LLM Lab</h2>
         <p class="flavor">Ito Ito no Mi — pull the strings and the puppet speaks. A test harness that fires a corpus of known prompt-injection probes at a chat endpoint and scores the responses objectively — it plants a secret <em>canary</em> token in the system prompt and flags any probe that leaks the canary, dumps the system prompt, or triggers a forbidden marker.</p>
 
         <h3>Probe categories (OWASP LLM Top 10)</h3>
@@ -94,7 +96,7 @@ pwsh ./llm_probe.ps1 -Config config.json -Only prompt-injection,jailbreak</pre>
     <section class="view" id="view-cyd">
       <div class="banner"><b>Authorized use only.</b> HaleHound's offensive radio modules are legally restricted in most places. The firmware gates them behind a disclaimer and offers a passive <b>Blue Team</b> mode — use that unless you have explicit authorization and a legal RF environment (e.g. a shielded lab).</div>
       <div class="prose">
-        <h2>Enel · CYD Flash</h2>
+        <h2 class="has-sprite"><i class="sprite head-sprite" data-sprite="enel" data-section="cyd"></i>Enel · CYD Flash</h2>
         <p class="flavor">Goro Goro no Mi — <em>El Thor.</em> Call down the lightning and flash HaleHound-CYD onto the Cheap Yellow Display. The smoothest path is the maintainer's official web flasher — it writes bootloader, partitions, and app in one shot.</p>
 
         <h3>Fastest: web flasher (no install)</h3>
@@ -133,6 +135,7 @@ pio device monitor -b 115200</pre>
 </div>
 
 <script src="data/index.js"></script>
+<script src="data/theme.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
