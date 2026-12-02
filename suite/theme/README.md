@@ -31,6 +31,12 @@ pwsh ./draw-sprites.ps1; pwsh ./build-theme.ps1
 | Builder | Caesar Clown | toxic green | gas flask | drifting gas clouds | gas puff |
 | LLM Lab | Doflamingo | pink | puppet control | swaying strings | string snap |
 | CYD Flash | Enel | electric yellow | lightning bolt | distant lightning | spark |
+| Wireless | Scratchmen Apoo | teal | speaker + sound waves | — | wave ring |
+
+The Wireless section also has **HandshakePup**, a Pwnagotchi-style mascot with
+four faces (`mascot_hunt/caught/bored/sleep`). It's an original chibi pirate
+drawn by `draw-sprites.ps1`, not a traced character likeness, so it's safe to
+publish.
 
 ## Sprite format
 32×32 grid. Each pixel is one character: `.` transparent, `a` accent,

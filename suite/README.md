@@ -22,6 +22,7 @@ power matches what it does.
 | **Command Builder** (`web/`) | **Caesar Clown** | Mad scientist — *forges custom weapons*; builds the exact `nmap`/`ffuf`/`hashcat`/… command | Browser only |
 | **LLM Lab** (`llm-pentest/`) | **Doflamingo** | Ito Ito strings — *puppet-controls anyone*; prompt-injection/jailbreak probes that score a chatbot | PowerShell 7 (or Python) |
 | **CYD Flash** (`cyd/`) | **Enel** | Goro Goro lightning — *El Thor*; flashes HaleHound-CYD onto an ESP32 CYD | Browser or PowerShell |
+| **Wireless** (`web/`) | **Scratchmen Apoo** | Oto Oto sound-waves; WiFi command builder (airodump/aireplay/wifite/hcxdumptool/kismet/bettercap), Pwnagotchi-style mascot, and a Kismet/Wigle wardriving-log viewer | Browser only |
 
 ---
 

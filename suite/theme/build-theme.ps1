@@ -19,7 +19,7 @@ New-Item -ItemType Directory -Force $Web, $Cyd | Out-Null
 
 $themes = Get-Content -Raw (Join-Path $Here 'themes.json')  | ConvertFrom-Json
 $spr    = Get-Content -Raw (Join-Path $Here 'sprites.json') | ConvertFrom-Json
-$order  = 'reference','builder','llm','cyd'
+$order  = 'reference','builder','llm','cyd','wireless'
 $idx    = @{ '.'=0; 'a'=1; 'b'=2; 'w'=3; 'k'=4; 's'=5; 'h'=6 }
 $Size   = [int]$spr.size
 if ($Size % 2) { throw "Sprite size must be even for 4-bit packing (got $Size)" }
@@ -89,7 +89,7 @@ $hdr += "#define BB_SPRITE_SIZE $Size"
 $hdr += "// Sprites are 4-bit palette indexes, two pixels per byte (high nibble first):"
 $hdr += "// 0 transparent, 1 accent, 2 accent2, 3 text, 4 dark, 5 shade, 6 highlight"
 $hdr += "#define BB_PX(spr, i) ((((spr)[(i) >> 1]) >> (((i) & 1) ? 0 : 4)) & 0x0F)"
-$hdr += "enum bb_section { BB_REFERENCE, BB_BUILDER, BB_LLM, BB_CYD, BB_SECTION_COUNT };"
+$hdr += "enum bb_section { " + (($order | ForEach-Object { 'BB_' + $_.ToUpper() }) -join ', ') + ", BB_SECTION_COUNT };"
 $hdr += ""
 $hdr += "static const uint16_t BB_BG   = $(To565 $themes.base.bg);"
 $hdr += "static const uint16_t BB_CARD = $(To565 $themes.base.card);"

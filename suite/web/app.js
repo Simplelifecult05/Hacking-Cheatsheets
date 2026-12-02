@@ -217,60 +217,263 @@
       build: (v) => `sqlmap -u "${v.url}" --level ${v.level} --risk ${v.risk} ${v.batch} ${v.dbs}`.replace(/\s+/g, " ").trim() },
   ];
 
-  let activeTool = TOOLS[0];
-  function renderToolList() {
-    const box = $("#toollist"); box.innerHTML = "";
-    TOOLS.forEach((t) => {
-      const b = el("button", { className: activeTool.id === t.id ? "active" : "" });
-      b.innerHTML = `${t.name}<small>${t.desc}</small>`;
-      b.onclick = () => { activeTool = t; renderToolList(); renderBuilder(); };
-      box.append(b);
+  // Wireless tools (Scratchmen Apoo). Standard authorized-pentest tools; own network / lab only.
+  const WIRELESS_TOOLS = [
+    { id: "airodump", name: "airodump-ng", desc: "Scan & capture WiFi",
+      fields: [
+        { k: "iface", label: "Monitor interface", def: "wlan0mon" },
+        { k: "ch", label: "Channel (optional)", def: "" },
+        { k: "bssid", label: "Target BSSID (optional)", def: "" },
+        { k: "write", label: "Write capture prefix", def: "capture" },
+      ],
+      build: (v) => `airodump-ng${v.ch ? ` -c ${v.ch}` : ""}${v.bssid ? ` --bssid ${v.bssid}` : ""}${v.write ? ` -w ${v.write}` : ""} ${v.iface}` },
+
+    { id: "deauth", name: "aireplay-ng (deauth)", desc: "Deauth to force a handshake",
+      fields: [
+        { k: "count", label: "Deauth count (0 = continuous)", def: "5" },
+        { k: "bssid", label: "AP BSSID", def: "AA:BB:CC:DD:EE:FF" },
+        { k: "client", label: "Client MAC (blank = broadcast)", def: "" },
+        { k: "iface", label: "Monitor interface", def: "wlan0mon" },
+      ],
+      build: (v) => `aireplay-ng --deauth ${v.count} -a ${v.bssid}${v.client ? ` -c ${v.client}` : ""} ${v.iface}`,
+      note: "Deauth disconnects clients — only on a network you own or are explicitly authorized to test. Target a specific client rather than broadcast to limit impact." },
+
+    { id: "wifite", name: "wifite", desc: "Automated WPA/WPS auditing",
+      fields: [
+        { k: "iface", label: "Interface", def: "wlan0" },
+        { k: "kind", label: "Attack set", type: "select", opts: [["", "all"], ["--wpa", "WPA only"], ["--wps", "WPS only"], ["--pmkid", "PMKID only"]], def: "--wpa" },
+        { k: "ch", label: "Channel (optional)", def: "" },
+      ],
+      build: (v) => `wifite -i ${v.iface}${v.kind ? ` ${v.kind}` : ""}${v.ch ? ` -c ${v.ch}` : ""}` },
+
+    { id: "hcxdump", name: "hcxdumptool", desc: "Capture handshakes / PMKID",
+      fields: [
+        { k: "iface", label: "Interface", def: "wlan0" },
+        { k: "out", label: "Output (.pcapng)", def: "capture.pcapng" },
+      ],
+      build: (v) => `hcxdumptool -i ${v.iface} -w ${v.out} --enable_status=1` },
+
+    { id: "kismet", name: "kismet", desc: "Wardriving / passive recon",
+      fields: [
+        { k: "iface", label: "Capture source", def: "wlan0" },
+        { k: "gps", label: "Use GPS (gpsd)", type: "check", flag: "--use-gpsd-gps", def: true },
+      ],
+      build: (v) => `kismet -c ${v.iface} ${v.gps}` },
+
+    { id: "bettercap", name: "bettercap (wifi)", desc: "Recon & handshake capture",
+      fields: [
+        { k: "iface", label: "Interface", def: "wlan0" },
+        { k: "handshakes", label: "Record handshakes", type: "check", flag: 'wifi.handshakes.aggregate true', def: true },
+      ],
+      build: (v) => `bettercap -iface ${v.iface} -eval "set ${v.handshakes || 'wifi.show'}; wifi.recon on"` },
+  ];
+
+  // Builder factory — powers both Caesar (general) and Apoo (wireless).
+  function makeBuilder(tools, listSel, formSel, outSel, prefix) {
+    let active = tools[0];
+    const pid = (k) => prefix + "_" + k;
+    function renderList() {
+      const box = $(listSel); box.innerHTML = "";
+      tools.forEach((t) => {
+        const b = el("button", { className: active.id === t.id ? "active" : "" });
+        b.innerHTML = `${esc(t.name)}<small>${esc(t.desc)}</small>`;
+        b.onclick = () => { active = t; renderList(); renderForm(); };
+        box.append(b);
+      });
+    }
+    function renderForm() {
+      const form = $(formSel); form.innerHTML = "";
+      form.append(el("h2", { textContent: active.name, style: "margin:0 0 2px" }));
+      form.append(el("p", { textContent: active.desc, style: "color:var(--dim);margin:0 0 14px" }));
+      active.fields.forEach((f) => {
+        const field = el("div", { className: "field" });
+        if (f.type === "check") {
+          const row = el("div", { className: "checkrow" });
+          const inp = el("input", { type: "checkbox", id: pid(f.k), checked: !!f.def });
+          inp.dataset.flag = f.flag; inp.onchange = compute;
+          row.append(inp, el("label", { htmlFor: pid(f.k), textContent: f.label, style: "margin:0" }));
+          field.append(row);
+        } else if (f.type === "select") {
+          field.append(el("label", { textContent: f.label }));
+          const sel = el("select", { id: pid(f.k) }); sel.onchange = compute;
+          f.opts.forEach(([val, lab]) => sel.append(el("option", { value: val, textContent: lab, selected: val === f.def })));
+          field.append(sel);
+        } else {
+          field.append(el("label", { textContent: f.label }));
+          field.append(el("input", { id: pid(f.k), value: f.def || "", oninput: compute }));
+        }
+        form.append(field);
+      });
+      compute();
+    }
+    function compute() {
+      const v = {};
+      active.fields.forEach((f) => {
+        const node = document.getElementById(pid(f.k));
+        if (!node) { v[f.k] = ""; return; }
+        v[f.k] = f.type === "check" ? (node.checked ? f.flag : "") : node.value;
+      });
+      const cmd = active.build(v).replace(/\s+/g, " ").trim();
+      $(outSel).innerHTML =
+        `<div class="snip"><pre>${esc(cmd)}</pre><div class="bar"><button class="copy" data-copy="${esc(cmd)}">Copy</button></div></div>` +
+        `<p class="note">${esc(active.note || "Review every flag before running. Confirm the target is in scope.")}</p>`;
+    }
+    return { render() { renderList(); renderForm(); } };
+  }
+
+  /* ---------------- Pwnagotchi-style mascot ---------------- */
+  const MOODS = {
+    hunt:   ["Sniffing the air...", "On the hunt.", "I hear packets nearby...", "Listening on all channels."],
+    caught: ["Gotcha! Handshake bagged.", "Dohdohdoh! Another one.", "Captured! Nice.", "That's a keeper."],
+    bored:  ["...nothing yet.", "Quiet out here.", "Spin up a scan?", "*taps foot*"],
+    sleep:  ["zzz...", "Napping between scans.", "Wake me for a handshake.", "zZz"],
+  };
+  let mascotTimer = null;
+  function setMood(mood) {
+    const face = $("#mascotFace"), line = $("#mascotLine");
+    if (!face) return;
+    face.innerHTML = spriteSVG("mascot_" + mood, "wireless");
+    const lines = MOODS[mood] || MOODS.bored;
+    line.textContent = lines[Math.floor(Math.random() * lines.length)];
+  }
+  function initMascot() {
+    if (!$("#mascotFace")) return;
+    setMood("bored");
+    if (reduceMotion) return;                       // static if motion is reduced
+    const cycle = () => {
+      const pool = ["hunt", "bored", "bored", "sleep", "hunt"];
+      setMood(pool[Math.floor(Math.random() * pool.length)]);
+    };
+    mascotTimer = setInterval(cycle, 4200);
+    // React to activity in the wireless section.
+    $("#view-wireless").addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".copy")) setMood("caught");
+      else if (e.target.closest("button, input, select")) setMood("hunt");
     });
   }
 
-  function renderBuilder() {
-    const form = $("#builderForm"); form.innerHTML = "";
-    form.append(el("h2", { textContent: activeTool.name, style: "margin:0 0 2px" }));
-    form.append(el("p", { textContent: activeTool.desc, style: "color:var(--dim);margin:0 0 14px" }));
-    activeTool.fields.forEach((f) => {
-      const field = el("div", { className: "field" });
-      if (f.type === "check") {
-        const row = el("div", { className: "checkrow" });
-        const inp = el("input", { type: "checkbox", id: "f_" + f.k, checked: !!f.def });
-        inp.dataset.flag = f.flag;
-        inp.onchange = compute;
-        row.append(inp, el("label", { htmlFor: "f_" + f.k, textContent: f.label, style: "margin:0" }));
-        field.append(row);
-      } else if (f.type === "select") {
-        field.append(el("label", { textContent: f.label }));
-        const sel = el("select", { id: "f_" + f.k }); sel.onchange = compute;
-        f.opts.forEach(([val, lab]) => sel.append(el("option", { value: val, textContent: lab, selected: val === f.def })));
-        field.append(sel);
-      } else {
-        field.append(el("label", { textContent: f.label }));
-        field.append(el("input", { id: "f_" + f.k, value: f.def || "", oninput: compute }));
-      }
-      form.append(field);
-    });
-    compute();
+  /* ---------------- wardriving log viewer ---------------- */
+  function parseCSV(text) {
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+        else if (c === '"') q = false;
+        else cur += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cur); cur = ""; }
+      else if (c === "\n" || c === "\r") { if (cur !== "" || row.length) { row.push(cur); rows.push(row); row = []; cur = ""; } if (c === "\r" && text[i + 1] === "\n") i++; }
+      else cur += c;
+    }
+    if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+    return rows;
   }
+  function col(header, names) {
+    const low = header.map((h) => h.trim().toLowerCase());
+    for (const n of names) { const i = low.indexOf(n); if (i >= 0) return i; }
+    for (let i = 0; i < low.length; i++) if (names.some((n) => low[i].includes(n))) return i;
+    return -1;
+  }
+  function renderWardrive(text) {
+    let rows = parseCSV(text).filter((r) => r.length > 1);
+    if (rows.length && /wiglewifi/i.test(rows[0][0])) rows = rows.slice(1);   // Wigle pre-header line
+    if (rows.length < 2) { $("#wardriveOut").innerHTML = `<p class="empty">Couldn't read any rows from that file.</p>`; return; }
+    const header = rows[0], data = rows.slice(1);
+    const ci = {
+      ssid: col(header, ["ssid"]), mac: col(header, ["mac", "bssid"]),
+      lat: col(header, ["currentlatitude", "lat"]), lon: col(header, ["currentlongitude", "lon", "lng"]),
+      rssi: col(header, ["rssi", "signal", "bestlevel"]), auth: col(header, ["authmode", "encryption", "crypt", "security"]),
+      ch: col(header, ["channel", "chan"]),
+    };
+    const get = (r, i) => (i >= 0 && i < r.length ? r[i].trim() : "");
+    const nets = data.map((r) => ({
+      ssid: get(r, ci.ssid) || "(hidden)", mac: get(r, ci.mac),
+      lat: parseFloat(get(r, ci.lat)), lon: parseFloat(get(r, ci.lon)),
+      rssi: parseFloat(get(r, ci.rssi)), auth: get(r, ci.auth), ch: get(r, ci.ch),
+    })).filter((n) => n.mac || n.ssid !== "(hidden)");
+    if (!nets.length) { $("#wardriveOut").innerHTML = `<p class="empty">No access points found. Expected columns like SSID, MAC, latitude, longitude, RSSI.</p>`; return; }
 
-  function compute() {
-    const v = {};
-    activeTool.fields.forEach((f) => {
-      const node = $("#f_" + f.k);
-      if (!node) { v[f.k] = ""; return; }
-      if (f.type === "check") v[f.k] = node.checked ? f.flag : "";
-      else v[f.k] = node.value;
+    const open = nets.filter((n) => /open|none|^\s*$/i.test(n.auth) && n.auth !== "").length;
+    const wep = nets.filter((n) => /wep/i.test(n.auth)).length;
+    const uniq = new Set(nets.map((n) => n.mac || n.ssid)).size;
+    const chCount = {};
+    nets.forEach((n) => { if (n.ch) chCount[n.ch] = (chCount[n.ch] || 0) + 1; });
+    const geo = nets.filter((n) => isFinite(n.lat) && isFinite(n.lon) && (n.lat || n.lon));
+
+    const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+    let html = `<div class="stats">${stat(nets.length, "access points")}${stat(uniq, "unique")}` +
+      `${stat(open, "open")}${stat(wep, "WEP")}${stat(geo.length, "geo-tagged")}</div>`;
+
+    // channel histogram
+    const chans = Object.keys(chCount).sort((a, b) => (+a) - (+b));
+    if (chans.length) {
+      const max = Math.max(...Object.values(chCount));
+      html += `<h3>Channels</h3><div class="hist">` +
+        chans.map((c) => `<div class="bar" title="ch ${esc(c)}: ${chCount[c]}"><i style="height:${Math.round(chCount[c] / max * 100)}%"></i><span>${esc(c)}</span></div>`).join("") +
+        `</div>`;
+    }
+    html += geo.length ? `<h3>Map (${geo.length} geo-tagged)</h3><canvas id="wardriveMap" width="760" height="300"></canvas>` : "";
+    html += `<p class="note">Open = ${open}, WEP = ${wep}. Harden or report open/WEP networks you own. Parsed locally — nothing leaves your device.</p>`;
+    $("#wardriveOut").innerHTML = html;
+
+    if (geo.length) drawMap(geo);
+  }
+  function drawMap(geo) {
+    const cv = $("#wardriveMap"); if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const lats = geo.map((g) => g.lat), lons = geo.map((g) => g.lon);
+    const [la0, la1, lo0, lo1] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)];
+    const pad = 16, W = cv.width, H = cv.height;
+    const sx = (lo) => pad + (lo1 === lo0 ? W / 2 : (lo - lo0) / (lo1 - lo0) * (W - 2 * pad));
+    const sy = (la) => H - pad - (la1 === la0 ? H / 2 : (la - la0) / (la1 - la0) * (H - 2 * pad));
+    const css = getComputedStyle(document.body);
+    const open = css.getPropertyValue("--accent2").trim() || "#6ff0ff";
+    const sec = css.getPropertyValue("--dim").trim() || "#8a99ad";
+    ctx.fillStyle = "#0a0e13"; ctx.fillRect(0, 0, W, H);
+    geo.forEach((g) => {
+      ctx.beginPath(); ctx.arc(sx(g.lon), sy(g.lat), 3, 0, 7);
+      ctx.fillStyle = /open|none/i.test(g.auth) && g.auth ? open : sec;
+      ctx.globalAlpha = 0.8; ctx.fill();
     });
-    const cmd = activeTool.build(v).replace(/\s+/g, " ").trim();
-    $("#builderOut").innerHTML =
-      `<div class="snip"><pre>${esc(cmd)}</pre><div class="bar"><button class="copy" data-copy="${esc(cmd)}">Copy</button></div></div>` +
-      `<p class="note">Review every flag before running. Confirm the target is in scope.</p>`;
+    ctx.globalAlpha = 1;
+  }
+  const WARDRIVE_SAMPLE =
+`WigleWifi-1.4,appRelease=2,model=sample,release=1,device=blackbeard,display=demo,board=demo,brand=demo
+MAC,SSID,AuthMode,FirstSeen,Channel,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,Type
+AA:11:22:33:44:01,HomeNet,[WPA2-PSK-CCMP][ESS],2026-12-02 10:00:00,6,-48,47.6062,-122.3321,30,5,WIFI
+AA:11:22:33:44:02,CoffeeShop,[OPEN][ESS],2026-12-02 10:01:00,11,-61,47.6065,-122.3318,31,5,WIFI
+AA:11:22:33:44:03,Linksys,[WEP][ESS],2026-12-02 10:02:00,1,-72,47.6068,-122.3325,30,6,WIFI
+AA:11:22:33:44:04,,[WPA2-PSK-CCMP][ESS],2026-12-02 10:03:00,6,-55,47.6071,-122.3319,29,5,WIFI
+AA:11:22:33:44:05,Office5G,[WPA3-SAE][ESS],2026-12-02 10:04:00,36,-58,47.6060,-122.3330,30,5,WIFI
+AA:11:22:33:44:06,GuestWiFi,[OPEN][ESS],2026-12-02 10:05:00,11,-67,47.6075,-122.3312,32,8,WIFI
+AA:11:22:33:44:07,NETGEAR22,[WPA2-PSK-CCMP][ESS],2026-12-02 10:06:00,6,-70,47.6058,-122.3335,30,5,WIFI
+AA:11:22:33:44:08,xfinitywifi,[OPEN][ESS],2026-12-02 10:07:00,1,-74,47.6080,-122.3308,33,9,WIFI
+AA:11:22:33:44:09,TP-Link_8821,[WPA2-PSK-CCMP][ESS],2026-12-02 10:08:00,11,-63,47.6053,-122.3340,29,5,WIFI
+AA:11:22:33:44:0A,Starlink,[WPA2-PSK-CCMP][ESS],2026-12-02 10:09:00,36,-59,47.6085,-122.3304,34,6,WIFI
+AA:11:22:33:44:0B,OldRouter,[WEP][ESS],2026-12-02 10:10:00,1,-78,47.6050,-122.3345,28,7,WIFI
+AA:11:22:33:44:0C,CafeFree,[OPEN][ESS],2026-12-02 10:11:00,6,-66,47.6090,-122.3300,35,8,WIFI`;
+
+  function initWardrive() {
+    const inp = $("#wardriveInput");
+    const fail = (err) => { $("#wardriveOut").innerHTML = `<p class="empty">Parse error: ${esc(String(err))}</p>`; };
+    const load = (text) => { try { renderWardrive(text); setMood("caught"); } catch (err) { fail(err); } };
+    if (inp) inp.addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => load(String(r.result));
+      r.readAsText(f);
+    });
+    const samp = $("#wardriveSample");
+    if (samp) samp.addEventListener("click", () => load(WARDRIVE_SAMPLE));
   }
 
   /* ---------------- boot ---------------- */
-  renderChips(); renderResults(); renderToolList(); renderBuilder();
+  renderChips(); renderResults();
+  makeBuilder(TOOLS, "#toollist", "#builderForm", "#builderOut", "f").render();
+  makeBuilder(WIRELESS_TOOLS, "#wToollist", "#wBuilderForm", "#wBuilderOut", "w").render();
+  initMascot();
+  initWardrive();
   $(".brand .sub").textContent = entries.length + " cheatsheets · Yami Yami toolkit · authorized testing";
   document.querySelectorAll(".sheet-count").forEach((n) => (n.textContent = `all ${entries.length} cheatsheets`));
   $("#q").placeholder = `Search ${entries.length} cheatsheets — tools, commands, techniques…`;

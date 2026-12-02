@@ -21,6 +21,7 @@
       <button data-view="builder" title="Command builder"><i class="sprite" data-sprite="caesar" data-section="builder"></i><b>Caesar&nbsp;Clown</b><span>Builder</span></button>
       <button data-view="llm" title="LLM prompt-injection lab"><i class="sprite" data-sprite="doflamingo" data-section="llm"></i><b>Doflamingo</b><span>LLM&nbsp;Lab</span></button>
       <button data-view="cyd" title="CYD firmware flash"><i class="sprite" data-sprite="enel" data-section="cyd"></i><b>Enel</b><span>CYD&nbsp;Flash</span></button>
+      <button data-view="wireless" title="Wireless / WiFi"><i class="sprite" data-sprite="apoo" data-section="wireless"></i><b>Apoo</b><span>Wireless</span></button>
     </nav>
   </header>
 
@@ -128,6 +129,31 @@ pio device monitor -b 115200</pre>
         </div>
         <p class="note">Python 3.10–3.13 required (3.14 needs a <code>platform.py</code> patch). Helper script that checks your toolchain and drives the flash: <code>suite/cyd/flash.ps1</code>.</p>
       </div>
+    </section>
+    <!-- WIRELESS -->
+    <section class="view" id="view-wireless">
+      <div class="section-head"><h2 class="has-sprite"><i class="sprite head-sprite" data-sprite="apoo" data-section="wireless"></i>Scratchmen Apoo · Wireless</h2><p class="flavor">Oto Oto no Mi — the sound-sound fruit; everything travels as waves. WiFi recon, handshake capture, and wardriving.</p></div>
+      <div class="banner"><b>Authorized use only.</b> WiFi testing — including deauth and handshake capture — is legal only on networks you own or are explicitly authorized to assess. Deauth disconnects real users; keep it to your lab or defined scope.</div>
+
+      <div class="mascot">
+        <div class="mascot-face" id="mascotFace"></div>
+        <div class="mascot-bubble"><b>HandshakePup</b><span id="mascotLine">…</span></div>
+      </div>
+
+      <h3>Command builder</h3>
+      <div class="builder">
+        <div class="toollist" id="wToollist"></div>
+        <div>
+          <div class="form" id="wBuilderForm"></div>
+          <div class="out" id="wBuilderOut"></div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:24px">Wardriving log viewer</h3>
+      <p class="note">Import a Kismet or Wigle <code>.csv</code>. Parsed entirely in your browser — nothing is uploaded.</p>
+      <label class="filebtn">Choose CSV…<input type="file" id="wardriveInput" accept=".csv,text/csv" hidden></label>
+      <button class="btn ghost" id="wardriveSample" style="margin-left:10px">Load sample</button>
+      <div id="wardriveOut"></div>
     </section>
   </main>
 
