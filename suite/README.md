@@ -1,0 +1,62 @@
+# ☠️ BLACKBEARD — Security Suite
+
+> *Yami Yami no Mi — the darkness that swallows every power into one.*
+
+An easy-to-use console built on top of the **Hacking-Cheatsheets** repo. It turns
+130 markdown cheatsheets into a searchable app, adds a **command builder**, an
+**LLM prompt-injection test lab**, and a smooth **Cheap Yellow Display (CYD)**
+firmware-flash workflow — each section named for the One Piece villain whose
+power matches what it does.
+
+> ⚠️ **Authorized use only.** Everything here is for security testing on systems
+> you own or have **written permission** to test, CTFs, lab environments, and
+> education. You are responsible for staying in scope and within the law.
+
+---
+
+## Modules
+
+| Module | Villain | Power → why it fits | Runtime |
+|---|---|---|---|
+| **Reference** (`web/`) | **Katakuri** | Kenbunshoku foresight — *sees everything*; look up any command across 130 sheets | Browser only |
+| **Command Builder** (`web/`) | **Caesar Clown** | Mad scientist — *forges custom weapons*; builds the exact `nmap`/`ffuf`/`hashcat`/… command | Browser only |
+| **LLM Lab** (`llm-pentest/`) | **Doflamingo** | Ito Ito strings — *puppet-controls anyone*; prompt-injection/jailbreak probes that score a chatbot | PowerShell 7 (or Python) |
+| **CYD Flash** (`cyd/`) | **Enel** | Goro Goro lightning — *El Thor*; flashes HaleHound-CYD onto an ESP32 CYD | Browser or PowerShell |
+
+---
+
+## Quick start
+
+### 1. Katakuri + Caesar Clown — Reference & Command Builder (no install)
+Double-click **`web/index.html`** (Chrome/Edge). That's it. If search looks empty,
+regenerate the index:
+
+```powershell
+pwsh ./build-index.ps1
+```
+
+### 2. Doflamingo — LLM prompt-injection lab (no install — PowerShell 7)
+```powershell
+cd llm-pentest
+cp config.example.json config.json       # defaults to offline "echo" self-test
+pwsh ./llm_probe.ps1 -Config config.json
+```
+Point it at a real chatbot by editing `config.json` (`mode:"openai"`, `base_url`,
+`model`) and setting `$env:LLM_API_KEY`. See [`llm-pentest/README.md`](llm-pentest/README.md).
+
+### 3. Enel — Flash a CYD
+```powershell
+cd cyd
+pwsh ./flash.ps1          # detects your port + toolchain, recommends a path
+```
+Or just open the web flasher: <https://flash.halehound.com>. See [`cyd/README.md`](cyd/README.md).
+
+---
+
+## Design notes
+- **Zero new dependencies.** The app is plain HTML/CSS/JS; the harness and
+  helpers are PowerShell 7 (a portable Python harness ships alongside).
+- The search index (`web/data/index.js`) is generated from the repo's `.md`
+  files by `build-index.ps1` — re-run it whenever cheatsheets change.
+- Keep it in scope. The command builder and LLM lab both surface an
+  authorized-use banner by design.
