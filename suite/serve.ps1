@@ -1,0 +1,60 @@
+<#
+.SYNOPSIS
+  Tiny read-only web server for Blackbeard (PowerShell 7, no installs).
+  Lets you open the app from a phone or another device.
+.DESCRIPTION
+  Serves the repo folder on http://localhost:<Port>/ and opens on the app.
+  Safety: GET/HEAD only; only page assets (.html .js .css .md .png .svg);
+  refuses hidden paths (.git, .env, ...) and anything outside the repo.
+  So configs (.json), scripts (.ps1) and secrets are never served.
+.EXAMPLE
+  pwsh ./serve.ps1              # http://localhost:8765/
+  pwsh ./serve.ps1 -Port 9000
+#>
+[CmdletBinding()] param([int] $Port = 8765)
+$ErrorActionPreference = 'Stop'
+$Root = [IO.Path]::GetFullPath((Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)))
+$Types = @{
+  '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.css'='text/css; charset=utf-8'
+  '.md'='text/plain; charset=utf-8';  '.png'='image/png'; '.svg'='image/svg+xml'
+}
+$Routes = @{ '/' = '/suite/web/index.html'; '/cyd' = '/suite/theme/cyd-preview.html' }
+
+$l = [Net.HttpListener]::new()
+$l.Prefixes.Add("http://localhost:$Port/")
+$l.Start()
+"Blackbeard serving $Root"
+"  App:         http://localhost:$Port/"
+"  CYD preview: http://localhost:$Port/cyd"
+"Ctrl+C to stop."
+
+function Send($ctx, [int]$code, [byte[]]$body, [string]$type) {
+  $r = $ctx.Response
+  $r.StatusCode = $code; $r.ContentType = $type
+  $r.Headers['X-Content-Type-Options'] = 'nosniff'
+  $r.Headers['Cache-Control'] = 'no-cache'
+  $r.ContentLength64 = $body.Length
+  if ($ctx.Request.HttpMethod -ne 'HEAD') { $r.OutputStream.Write($body, 0, $body.Length) }
+  $r.Close()
+}
+$deny = { param($ctx, $code, $msg) Send $ctx $code ([Text.Encoding]::UTF8.GetBytes($msg)) 'text/plain; charset=utf-8' }
+
+try {
+  while ($l.IsListening) {
+    $ctx = $l.GetContext()
+    try {
+      if ($ctx.Request.HttpMethod -notin 'GET','HEAD') { & $deny $ctx 405 'Method not allowed'; continue }
+      $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
+      if ($Routes.ContainsKey($path)) {                     # redirect (not rewrite) so relative links resolve
+        $ctx.Response.StatusCode = 302; $ctx.Response.RedirectLocation = $Routes[$path]; $ctx.Response.Close(); continue
+      }
+      if ($path -match '(^|/)\.') { & $deny $ctx 404 'Not found'; continue }          # hidden files/dirs
+      $full = [IO.Path]::GetFullPath((Join-Path $Root $path.TrimStart('/')))
+      if (-not $full.StartsWith($Root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { & $deny $ctx 404 'Not found'; continue }
+      $ext = [IO.Path]::GetExtension($full).ToLowerInvariant()
+      if (-not $Types.ContainsKey($ext) -or -not (Test-Path -LiteralPath $full -PathType Leaf)) { & $deny $ctx 404 'Not found'; continue }
+      Send $ctx 200 ([IO.File]::ReadAllBytes($full)) $Types[$ext]
+      "{0} {1} {2}" -f (Get-Date -Format HH:mm:ss), $ctx.Request.HttpMethod, $path
+    } catch { try { & $deny $ctx 500 'Server error' } catch {} }
+  }
+} finally { $l.Stop(); $l.Close() }

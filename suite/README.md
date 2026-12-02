@@ -53,6 +53,15 @@ Or just open the web flasher: <https://flash.halehound.com>. See [`cyd/README.md
 
 ---
 
+### Open it on your phone
+`file://` paths don't work on a phone, so run the built-in read-only server:
+```powershell
+pwsh ./serve.ps1      # http://localhost:8765/   (CYD preview: /cyd)
+```
+It serves page files only (no configs, scripts, or hidden folders like `.git`).
+To reach it from another device, expose port 8765 with your tunnel of choice
+(in Cloudroom: `room-cli connect expose 8765`).
+
 ## Theme
 Each section has its own villain color, a pixel-art sprite, an ambient backdrop,
 and a click effect. The copy button answers with the villain's laugh. Colors and
