@@ -1,14 +1,18 @@
 <#
 .SYNOPSIS
   Tiny read-only web server for Blackbeard (PowerShell 7, no installs).
-  Lets you open the app from a phone or another device.
+  LOOPBACK ONLY — reachable only from this PC, never the LAN or internet.
 .DESCRIPTION
-  Serves the repo folder on http://localhost:<Port>/ and opens on the app.
+  Serves the repo folder on http://localhost:<Port>/ (127.0.0.1 only).
   Safety: GET/HEAD only; only page assets (.html .js .css .md .png .svg);
   refuses hidden paths (.git, .env, ...) and anything outside the repo.
   So configs (.json), scripts (.ps1) and secrets are never served.
+
+  DO NOT expose this port through a tunnel/port-forward. This is a security
+  tool; keep it on your own machine. To view it elsewhere, copy the static
+  suite/web folder to that device and open index.html there instead.
 .EXAMPLE
-  pwsh ./serve.ps1              # http://localhost:8765/
+  pwsh ./serve.ps1              # http://localhost:8765/  (this PC only)
   pwsh ./serve.ps1 -Port 9000
 #>
 [CmdletBinding()] param([int] $Port = 8765)
@@ -24,9 +28,9 @@ $l = [Net.HttpListener]::new()
 $l.Prefixes.Add("http://localhost:$Port/")
 $l.Start()
 "Blackbeard serving $Root"
-"  App:         http://localhost:$Port/"
+"  App:         http://localhost:$Port/   (loopback only - this PC)"
 "  CYD preview: http://localhost:$Port/cyd"
-"Ctrl+C to stop."
+"Do NOT tunnel or port-forward this. Ctrl+C to stop."
 
 function Send($ctx, [int]$code, [byte[]]$body, [string]$type) {
   $r = $ctx.Response

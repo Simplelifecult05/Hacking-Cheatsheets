@@ -54,14 +54,17 @@ Or just open the web flasher: <https://flash.halehound.com>. See [`cyd/README.md
 
 ---
 
-### Open it on your phone
-`file://` paths don't work on a phone, so run the built-in read-only server:
+### Viewing the app
+Safest: just **double-click `suite/web/index.html`** — no network at all.
+
+If you prefer a server, `serve.ps1` runs **loopback-only** (reachable only from
+this PC, not the LAN or internet) and serves page files only:
 ```powershell
 pwsh ./serve.ps1      # http://localhost:8765/   (CYD preview: /cyd)
 ```
-It serves page files only (no configs, scripts, or hidden folders like `.git`).
-To reach it from another device, expose port 8765 with your tunnel of choice
-(in Cloudroom: `room-cli connect expose 8765`).
+**Do not tunnel or port-forward this port.** This is a security tool — keep it on
+your own machine. To use it on another device, copy the static `suite/web`
+folder there and open `index.html` locally.
 
 ## Theme
 Each section has its own villain color, a pixel-art sprite, an ambient backdrop,
