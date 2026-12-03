@@ -1,6 +1,6 @@
 window.CHEATSHEET_INDEX = {
-  "generated": "2026-12-02T16:49:41Z",
-  "count": 130,
+  "generated": "2026-12-03T03:42:41Z",
+  "count": 132,
   "entries": [
     {
       "title": "Active Directory Attack Methodology",
@@ -1154,6 +1154,18 @@ window.CHEATSHEET_INDEX = {
         "# Using GF + Dalfox\r\ngau target.com | gf xss | dalfox pipe --silence\r\n\r\n# With httpx filter\r\ngau target.com | gf xss | httpx -silent | dalfox pipe",
         "# With session\r\ndalfox url \"https://target.com/dashboard?search=test\" \\\r\n  -C \"session=abc123\" \\\r\n  -H \"Authorization: Bearer token\" \\\r\n  -o auth_xss.txt",
         "# Full XSS hunting pipeline\r\nsubfinder -d target.com -silent | \\\r\n  httpx -silent | \\\r\n  gau | \\\r\n  gf xss | \\\r\n  uro | \\\r\n  dalfox pipe -w 50 --silence -o xss_vulnerabilities.txt"
+      ]
+    },
+    {
+      "title": "dirsearch  Web Path Scanner Cheatsheet",
+      "category": "dirsearch",
+      "path": "dirsearch/README.md",
+      "preview": "dirsearch Web Path Scanner Cheatsheet Fast, multithreaded web content/path discovery. Authorized targets only. dirsearch brute forces directories and files on a web server from a wordlist, reporting status codes, sizes, and redirects. Think ffuf / gobuster dir with batteries included defaults and recursion. Install Basic syntax It uses a built in wordlist and a sensible default extension set if yo",
+      "search": "dirsearch web path scanner cheatsheet fast, multithreaded web content/path discovery. authorized targets only. dirsearch brute forces directories and files on a web server from a wordlist, reporting status codes, sizes, and redirects. think ffuf / gobuster dir with batteries included defaults and recursion. install basic syntax it uses a built in wordlist and a sensible default extension set if you don't specify them. core options flag meaning u target url (use l urls.txt for a list) e php,html,js,txt,json extensions to append ( e ' ' tries common set) w custom wordlist (e.g. a seclists path) t 30 threads (default 25) x 403,404 exclude these status codes from output i 200,301 include only these codes r / r 3 recursive / recursion depth f force extensions on every word random agent rotate user agent h \"cookie: x y\" add a header (repeatable) proxy http://127.0.0.1:8080 route through burp/zap o out.txt format plain save results (plain/json/csv/html/xml) recipes tips pair with katana (crawl) and arjun (param discovery) for full coverage. start without r to avoid request explosion; enable recursion only on interesting directories. x 404 alone often isn't enough soft 404 apps return 200; watch response size to spot them. active, noisy scanning. only run against systems you own or have written permission to test. see also: wordlists/ , gobuster/ , ffuf in the builder.",
+      "snippets": [
+        "pipx install dirsearch          # recommended\n# or\ngit clone https://github.com/maurosoria/dirsearch && cd dirsearch && pip install -r requirements.txt",
+        "dirsearch -u https://target/",
+        "# Common quick sweep with excluded noise\ndirsearch -u https://target/ -e php,html,js,txt,json -t 30 -x 403,404\n\n# Use a SecLists wordlist, recursive 2 levels, through Burp\ndirsearch -u https://target/ -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt -R 2 --proxy http://127.0.0.1:8080\n\n# Authenticated scan with a session cookie, save JSON\ndirsearch -u https://target/app/ -H \"Cookie: session=...\" -o found.json --format json"
       ]
     },
     {
@@ -2871,6 +2883,14 @@ window.CHEATSHEET_INDEX = {
         "### Strategic Recommendations\r\n\r\n1. **Implement Secure Development Lifecycle (SDL)**\r\n   - Code review processes\r\n   - Security testing in CI/CD\r\n   - Developer security training\r\n\r\n2. **Deploy Defense in Depth**\r\n   - Web Application Firewall (WAF)\r\n   - Network segmentation\r\n   - Intrusion Detection System (IDS)\r\n\r\n3. **Establish Vulnerability Management Program**\r\n   - Regular vulnerability scanning\r\n   - Patch management process\r\n   - Penetration testing schedule",
         "## Pre-Submission Checklist\r\n\r\n□ All findings documented with evidence\r\n□ CVSS scores calculated correctly\r\n□ Remediation recommendations provided\r\n□ Screenshots/PoCs attached\r\n□ Executive summary reviewed\r\n□ Spelling and grammar checked\r\n□ Client name consistent throughout\r\n□ Dates and versions correct\r\n□ Classification markings present\r\n□ Confidentiality notice included"
       ]
+    },
+    {
+      "title": "Resources  Payload Index",
+      "category": "Resources",
+      "path": "Resources/README.md",
+      "preview": "Resources & Payload Index A map from the big community knowledge bases to the matching cheatsheets already in this repo , plus where to go for the exhaustive upstream version. Authorized testing & education only. Payloads by vulnerability class We mirror the practical payloads for each class locally (see Payloads/ ). For the exhaustive, constantly updated collections, go upstream to PayloadsAllThe",
+      "search": "resources & payload index a map from the big community knowledge bases to the matching cheatsheets already in this repo , plus where to go for the exhaustive upstream version. authorized testing & education only. payloads by vulnerability class we mirror the practical payloads for each class locally (see payloads/ ). for the exhaustive, constantly updated collections, go upstream to payloadsallthethings ( github.com/swisskyrepo/payloadsallthethings ). class local sheet builder tool xss payloads/xss.md dalfox sql injection payloads/sqli.md sqlmap ssti payloads/ssti.md lfi / path traversal payloads/lfi.md command injection payloads/command injection.md nosql injection payloads/nosql injection.md graphql payloads/graphql injection.md deserialization payloads/deserialization.md websocket payloads/websocket attacks.md methodology our attack methodology/ , bug bounty methodology/ , ad attack methodology/ , and api security/ sheets cover the kill chain and recon playbooks. for the deep per service/per technique wiki, go upstream to hacktricks ( book.hacktricks.wiki ). use it as the reference; use these sheets as the checklist. wordlists wordlists/readme.md documents which list to reach for and the common install paths. the canonical source is seclists ( github.com/danielmiessler/seclists ), usually at /usr/share/seclists/ : need seclists path directories/files discovery/web content/raft directories.txt , directory list 2.3 medium.txt common content discovery/web content/common.txt api endpoints discovery/web content/api/ subdomains discovery/dns/subdomains top1million .txt usernames usernames/top usernames shortlist.txt passwords passwords/leaked databases/rockyou.txt , common credentials/ fuzzing / params fuzzing/ , discovery/web content/burp parameter names.txt feed these paths straight into the ffuf / gobuster / dirsearch / katana builders. curated link lists for tooling and reading beyond this repo: awesome hacking github.com/hack with github/awesome hacking awesome bu",
+      "snippets": null
     },
     {
       "title": "Responder - LLMNR/NBT-NS Poisoning",

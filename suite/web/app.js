@@ -228,6 +228,66 @@
         { k: "dbs", label: "Enumerate databases (--dbs)", type: "check", flag: "--dbs" },
       ],
       build: (v) => `sqlmap -u "${v.url}" --level ${v.level} --risk ${v.risk} ${v.batch} ${v.dbs}`.replace(/\s+/g, " ").trim() },
+
+    { id: "nikto", name: "Nikto", desc: "Web server vulnerability scan",
+      fields: [
+        { k: "host", label: "Target host / URL", def: "https://target" },
+        { k: "port", label: "Port", def: "443" },
+        { k: "ssl", label: "Force SSL (-ssl)", type: "check", flag: "-ssl", def: true },
+        { k: "tuning", label: "Tuning classes (-Tuning, optional)", def: "" },
+        { k: "out", label: "Output file (optional)", def: "" },
+      ],
+      build: (v) => `nikto -h ${v.host} -p ${v.port} ${v.ssl}${v.tuning ? ` -Tuning ${v.tuning}` : ""}${v.out ? ` -o ${v.out} -Format txt` : ""}`,
+      note: "Noisy active scan — authorized targets only. -Tuning limits test classes, e.g. 1,2,3,9 (see the Nikto sheet)." },
+
+    { id: "dirsearch", name: "dirsearch", desc: "Web content / path discovery",
+      fields: [
+        { k: "url", label: "Target URL", def: "https://target/" },
+        { k: "ext", label: "Extensions (-e)", def: "php,html,js,txt,json" },
+        { k: "wordlist", label: "Wordlist (-w, blank = built-in)", def: "" },
+        { k: "threads", label: "Threads (-t)", def: "30" },
+        { k: "exclude", label: "Exclude status (-x, optional)", def: "403,404" },
+        { k: "recursive", label: "Recursive (-r)", type: "check", flag: "-r" },
+      ],
+      build: (v) => `dirsearch -u ${v.url} -e ${v.ext} -t ${v.threads}${v.wordlist ? ` -w ${v.wordlist}` : ""}${v.exclude ? ` -x ${v.exclude}` : ""} ${v.recursive}` },
+
+    { id: "arjun", name: "Arjun", desc: "Hidden HTTP parameter discovery",
+      fields: [
+        { k: "url", label: "Target URL", def: "https://target/endpoint" },
+        { k: "method", label: "Method (-m)", type: "select", opts: [["GET", "GET"], ["POST", "POST"], ["JSON", "JSON"], ["XML", "XML"]], def: "GET" },
+        { k: "wordlist", label: "Wordlist (-w)", type: "select", opts: [["", "default (~26k)"], ["small", "small"], ["medium", "medium"], ["large", "large"]], def: "" },
+        { k: "threads", label: "Threads (-t)", def: "10" },
+        { k: "stable", label: "Stable mode (--stable)", type: "check", flag: "--stable" },
+        { k: "out", label: "Output text (-oT, optional)", def: "" },
+      ],
+      build: (v) => `arjun -u ${v.url} -m ${v.method} -t ${v.threads}${v.wordlist ? ` -w ${v.wordlist}` : ""} ${v.stable}${v.out ? ` -oT ${v.out}` : ""}`,
+      note: "Finds unlinked GET/POST/JSON/XML params. --stable slows to one thread with jitter for flaky targets." },
+
+    { id: "katana", name: "Katana", desc: "Fast crawler / endpoint discovery",
+      fields: [
+        { k: "url", label: "Target URL (-u)", def: "https://target" },
+        { k: "depth", label: "Crawl depth (-d)", def: "3" },
+        { k: "conc", label: "Concurrency (-c)", def: "10" },
+        { k: "jc", label: "Crawl JS endpoints (-jc)", type: "check", flag: "-jc", def: true },
+        { k: "headless", label: "Headless browser (-headless)", type: "check", flag: "-headless" },
+        { k: "kf", label: "Known files (-kf)", type: "select", opts: [["", "none"], ["all", "all"], ["robotstxt", "robots.txt"], ["sitemapxml", "sitemap.xml"]], def: "" },
+        { k: "out", label: "Output file (-o, optional)", def: "" },
+      ],
+      build: (v) => `katana -u ${v.url} -d ${v.depth} -c ${v.conc} ${v.jc} ${v.headless}${v.kf ? ` -kf ${v.kf}` : ""}${v.out ? ` -o ${v.out}` : ""}`,
+      note: "-headless renders JS-heavy apps (needs Chrome). Pipe output into Dalfox/Arjun to chain recon." },
+
+    { id: "dalfox", name: "Dalfox", desc: "XSS scanning & param analysis",
+      fields: [
+        { k: "mode", label: "Input mode", type: "select", opts: [["url", "single URL"], ["file", "file of URLs"], ["pipe", "pipe (stdin)"]], def: "url" },
+        { k: "target", label: "Target URL / file", def: "https://target/?q=1" },
+        { k: "blind", label: "Blind XSS callback (-b, optional)", def: "" },
+        { k: "workers", label: "Workers (--workers)", def: "100" },
+        { k: "custom", label: "Custom payloads (--custom-payload, optional)", def: "" },
+        { k: "deepdom", label: "Deep DOM XSS (--deep-domxss)", type: "check", flag: "--deep-domxss" },
+        { k: "out", label: "Output file (-o, optional)", def: "" },
+      ],
+      build: (v) => `dalfox ${v.mode}${v.mode !== "pipe" ? ` ${v.target}` : ""} --workers ${v.workers}${v.blind ? ` -b ${v.blind}` : ""}${v.custom ? ` --custom-payload ${v.custom}` : ""} ${v.deepdom}${v.out ? ` -o ${v.out}` : ""}`,
+      note: "XSS testing only on apps you're authorized to test. -b sends blind payloads to YOUR OWN callback host (e.g. interactsh/XSS Hunter)." },
   ];
 
   // Wireless tools (Scratchmen Apoo). Standard authorized-pentest tools; own network / lab only.
