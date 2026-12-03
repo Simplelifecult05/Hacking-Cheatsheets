@@ -1,0 +1,4 @@
+.pio/
+tools/skull_array.txt
+tools/skull_err.txt
+build.log
