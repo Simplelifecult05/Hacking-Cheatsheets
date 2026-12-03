@@ -95,39 +95,35 @@ pwsh ./llm_probe.ps1 -Config config.json -Only prompt-injection,jailbreak</pre>
 
     <!-- CYD -->
     <section class="view" id="view-cyd">
-      <div class="banner"><b>Authorized use only.</b> HaleHound's offensive radio modules are legally restricted in most places. The firmware gates them behind a disclaimer and offers a passive <b>Blue Team</b> mode — use that unless you have explicit authorization and a legal RF environment (e.g. a shielded lab).</div>
+      <div class="banner"><b>Authorized use only.</b> This firmware is a wireless/RF research toolkit. Use it only on hardware you own and networks/devices you have <b>written permission</b> to test — labs, CTFs, blue-team. The build keeps its upstream in-firmware gating; stay in scope and within the law.</div>
       <div class="prose">
         <h2 class="has-sprite"><i class="sprite head-sprite" data-sprite="enel" data-section="cyd"></i>Enel · CYD Flash</h2>
-        <p class="flavor">Goro Goro no Mi — <em>El Thor.</em> Call down the lightning and flash HaleHound-CYD onto the Cheap Yellow Display. The smoothest path is the maintainer's official web flasher — it writes bootloader, partitions, and app in one shot.</p>
+        <p class="flavor">Goro Goro no Mi — <em>El Thor.</em> Call down the lightning and flash <b>Blackbeard-CYD</b> onto the Cheap Yellow Display. It's a cosmetic One-Piece reskin of the open-source <b>ESP32-DIV</b> (CiferTech, MIT) — the same framework HaleHound was built on, but forkable. One click writes bootloader, partitions, and app together.</p>
 
-        <h3>Fastest: web flasher (no install)</h3>
+        <h3>Fastest: one-click web flasher (no install)</h3>
         <ol>
-          <li>Install the <b>CH340 USB-serial driver</b> (Windows needs it).</li>
+          <li>Install the <b>CP2102 / CH340 USB-serial driver</b> if the port doesn't show up.</li>
           <li>Plug the CYD in with a <b>data</b> USB cable (not charge-only).</li>
-          <li>Open the flasher in <b>Chrome or Edge</b> (Web Serial), pick your board, click Flash, then power-cycle.</li>
+          <li>Open the flasher in desktop <b>Chrome or Edge</b> (Web Serial), click <b>Connect &amp; Flash</b>, let it run ~1 min, power-cycle.</li>
         </ol>
         <div class="btnrow">
-          <a class="btn" href="https://flash.halehound.com" target="_blank" rel="noopener">Open Web Flasher ↗</a>
-          <a class="btn ghost" href="https://github.com/JesseCHale/HaleHound-CYD" target="_blank" rel="noopener">Source & docs ↗</a>
+          <a class="btn" href="flash/index.html" target="_blank" rel="noopener">⚡ Open Blackbeard Flasher ↗</a>
+          <a class="btn ghost" href="https://github.com/cifertech/ESP32-DIV" target="_blank" rel="noopener">Upstream source (MIT) ↗</a>
         </div>
+        <p class="note">Status: the flasher currently writes the working upstream ESP32-DIV CYD build; the Blackbeard reskin (dark+gold palette, Jolly Roger splash) drops in once recompiled — same button, no re-learning.</p>
 
-        <h3>Pick your board target</h3>
+        <h3>Board target</h3>
         <ul>
-          <li><code>esp32-cyd</code> — ESP32-2432S028, 2.8", ILI9341 240×320 (the common CYD)</li>
-          <li><code>esp32-e32r35t</code> — QDtech 3.5", ST7796 320×480</li>
-          <li><code>esp32-e32r28t</code> — QDtech 2.8", ILI9341</li>
-          <li><code>esp32-cyd-hat</code> — NM-RF-Hat 2.8"</li>
+          <li><code>CYD / ESP32-2432S028R</code> — classic 2.8", ILI9341 240×320, XPT2046 touch (what you have in hand)</li>
         </ul>
 
-        <h3>Build from source (needs Python + PlatformIO)</h3>
-        <div class="snip"><pre>pip install platformio
-git clone https://github.com/JesseCHale/HaleHound-CYD
-cd HaleHound-CYD
-pio run -e esp32-cyd --target upload
-pio device monitor -b 115200</pre>
-          <div class="bar"><button class="copy" data-copy="pip install platformio&#10;pio run -e esp32-cyd --target upload">Copy</button></div>
+        <h3>Build the themed bin from source</h3>
+        <div class="snip"><pre>cd suite/firmware/blackbeard-cyd
+# Arduino IDE (ESP32 core) or PlatformIO; TFT_eSPI uses User_Setup.cyd.h
+# then re-export a merged bin over suite/web/flash/firmware/</pre>
+          <div class="bar"><button class="copy" data-copy="cd suite/firmware/blackbeard-cyd">Copy</button></div>
         </div>
-        <p class="note">Python 3.10–3.13 required (3.14 needs a <code>platform.py</code> patch). Helper script that checks your toolchain and drives the flash: <code>suite/cyd/flash.ps1</code>.</p>
+        <p class="note">The fork lives in <code>suite/firmware/blackbeard-cyd/</code> — MIT, attribution to CiferTech preserved. Only cosmetic changes: palette, default accent (Gold), boot/About brand. See its <code>README.md</code>.</p>
       </div>
     </section>
     <!-- WIRELESS -->

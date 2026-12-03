@@ -21,7 +21,7 @@ power matches what it does.
 | **Reference** (`web/`) | **Katakuri** | Kenbunshoku foresight — *sees everything*; look up any command across 130 sheets | Browser only |
 | **Command Builder** (`web/`) | **Caesar Clown** | Mad scientist — *forges custom weapons*; builds the exact `nmap`/`ffuf`/`hashcat`/… command | Browser only |
 | **LLM Lab** (`llm-pentest/`) | **Doflamingo** | Ito Ito strings — *puppet-controls anyone*; prompt-injection/jailbreak probes that score a chatbot | PowerShell 7 (or Python) |
-| **CYD Flash** (`cyd/`) | **Enel** | Goro Goro lightning — *El Thor*; flashes HaleHound-CYD onto an ESP32 CYD | Browser or PowerShell |
+| **CYD Flash** (`web/flash/`, `firmware/`) | **Enel** | Goro Goro lightning — *El Thor*; one-click flashes **Blackbeard-CYD** (our MIT reskin of ESP32-DIV) onto an ESP32 CYD | Browser (Web Serial) |
 | **Wireless** (`web/`) | **Scratchmen Apoo** | Oto Oto sound-waves; WiFi command builder (airodump/aireplay/wifite/hcxdumptool/kismet/bettercap), Pwnagotchi-style mascot, and a Kismet/Wigle wardriving-log viewer | Browser only |
 
 ---
@@ -45,12 +45,16 @@ pwsh ./llm_probe.ps1 -Config config.json
 Point it at a real chatbot by editing `config.json` (`mode:"openai"`, `base_url`,
 `model`) and setting `$env:LLM_API_KEY`. See [`llm-pentest/README.md`](llm-pentest/README.md).
 
-### 3. Enel — Flash a CYD
+### 3. Enel — Flash a CYD (one click)
+**Blackbeard-CYD** is our cosmetic One-Piece reskin of the open-source **ESP32-DIV**
+(CiferTech, MIT) — the forkable framework HaleHound was built on. ESP Web Tools needs
+a secure context, so serve the flasher on localhost:
 ```powershell
-cd cyd
-pwsh ./flash.ps1          # detects your port + toolchain, recommends a path
+cd web/flash
+pwsh ./serve-flasher.ps1     # http://localhost:8766/  (loopback only)
 ```
-Or just open the web flasher: <https://flash.halehound.com>. See [`cyd/README.md`](cyd/README.md).
+Open it in desktop **Chrome/Edge**, plug in the CYD, click **Connect & Flash**.
+Firmware source + build notes: [`firmware/blackbeard-cyd/README.md`](firmware/blackbeard-cyd/README.md).
 
 ---
 
