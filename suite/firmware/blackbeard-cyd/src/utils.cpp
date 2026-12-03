@@ -1247,7 +1247,8 @@ void displayLogo(uint16_t color, int displayTime) {
   int16_t logoY = (screenHeight - bitmapHeight) / 2 - 20;
 
   tft.fillRect(logoX, logoY, bitmapWidth, bitmapHeight, TFT_BLACK);
-  tft.drawBitmap(logoX, logoY, bitmap_icon_cifer, bitmapWidth, bitmapHeight, color);
+  // Blackbeard reskin: Jolly Roger boot splash in place of the upstream logo.
+  tft.drawBitmap(logoX, logoY, bitmap_icon_blackbeard, bitmapWidth, bitmapHeight, color);
 
   tft.setTextColor(color);
   tft.setTextFont(1);

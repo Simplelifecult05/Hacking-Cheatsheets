@@ -4530,7 +4530,7 @@ void setup() {
   loading(100, UI_ICON, 0, 0, 2, true);
 
   tft.fillScreen(TFT_BLACK);
-  displayLogo(TFT_WHITE, 500);
+  displayLogo(0xF628, 500);   // Blackbeard gold Jolly Roger
 
   initSDCard();
 
