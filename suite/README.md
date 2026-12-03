@@ -57,6 +57,15 @@ Or just open the web flasher: <https://flash.halehound.com>. See [`cyd/README.md
 ### Viewing the app
 Safest: just **double-click `suite/web/index.html`** — no network at all.
 
+**On a phone (offline, no server):** build the single-file bundle and copy it over:
+```powershell
+pwsh ./web/build-standalone.ps1   # -> suite/web/blackbeard.html (one file)
+```
+Transfer `blackbeard.html` to the phone (USB, email-to-self, cloud drive) and
+open it. Everything — 130 cheatsheets, sprites, themes, the wardriving viewer —
+is embedded; it never touches the network. Copy-to-clipboard falls back to a
+manual select on browsers that block it over `file://`.
+
 If you prefer a server, `serve.ps1` runs **loopback-only** (reachable only from
 this PC, not the LAN or internet) and serves page files only:
 ```powershell

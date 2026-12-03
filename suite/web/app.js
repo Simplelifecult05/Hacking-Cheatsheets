@@ -80,14 +80,25 @@
   if (location.hash) showView(location.hash.slice(1));
 
   /* ---------------- copy (delegated) ---------------- */
+  // Works on https, localhost AND file:// (phones block navigator.clipboard off secure origins).
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise((res, rej) => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.remove(); ok ? res() : rej();
+    });
+  }
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".copy"); if (!b) return;
     const label = b.dataset.label || (b.dataset.label = b.textContent);   // remember the real label once
     const t = THEME.sections[document.body.dataset.theme];
     const reset = (ms) => { clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = label; b.classList.remove("done"); }, ms); };
-    navigator.clipboard.writeText(b.dataset.copy).then(() => {
+    copyText(b.dataset.copy).then(() => {
       b.textContent = (t ? t.laugh + "! " : "Copied ") + "✓"; b.classList.add("done"); reset(1200);
-    }, () => { b.textContent = "Copy failed"; reset(1500); });
+    }, () => { b.textContent = "Select & copy ✕"; reset(1800); });
   });
 
   /* ---------------- reference ---------------- */
@@ -135,7 +146,9 @@
     html += `<button class="back">← Back</button>`;
     html += `<div class="cat" style="color:var(--accent2);font-size:11px;text-transform:uppercase">${esc(e.category)}</div>`;
     html += `<h2>${esc(e.title)}</h2>`;
-    html += `<div class="meta">${esc(e.path)} · <a class="link" href="../../${esc(e.path)}" target="_blank" rel="noopener">open source .md ↗</a></div>`;
+    // The source-.md link only resolves when served from the repo, not in the offline standalone.
+    const srcLink = location.protocol === "file:" ? "" : ` · <a class="link" href="../../${esc(e.path)}" target="_blank" rel="noopener">open source .md ↗</a>`;
+    html += `<div class="meta">${esc(e.path)}${srcLink}</div>`;
     if (e.preview) html += `<p style="color:var(--dim)">${esc(e.preview)}</p>`;
     (e.snippets || []).forEach((s) => {
       html += `<div class="snip"><pre>${esc(s)}</pre><div class="bar"><button class="copy" data-copy="${esc(s)}">Copy</button></div></div>`;
