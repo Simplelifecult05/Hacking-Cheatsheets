@@ -5,6 +5,7 @@
 #include "SettingsStore.h"
 #include "Touchscreen.h"
 #include "config.h"
+#include <nvs_flash.h>
 #include "ducky.h"
 #include "icon.h"
 #include "ir.h"
@@ -4523,6 +4524,16 @@ void setup() {
   Serial.begin(115200);
   delay(50);
   Serial.println("[boot] start");
+
+  // Blackbeard: initialize NVS early so Preferences (settings/calibration) is
+  // safe before WiFi/BLE (which also init NVS, but are deferred on classic ESP32).
+  {
+    esp_err_t _nvs = nvs_flash_init();
+    if (_nvs == ESP_ERR_NVS_NO_FREE_PAGES || _nvs == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+      nvs_flash_erase();
+      nvs_flash_init();
+    }
+  }
 
 #if !BOARD_HAS_ESP32S3
   // Weak USB / backlight load can brownout classic ESP32 during intro.
