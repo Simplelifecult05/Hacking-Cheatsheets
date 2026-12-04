@@ -25,21 +25,22 @@ uint16_t uiUniversalColor();
 #endif
 #define TFT_GREENYELLOW GREEN
 
-// ── Blackbeard reskin (Yami Yami): dark-purple base, gold accents ──
+// Blackbeard reskin: black base, blood-red accents, white text
 // Cosmetic-only palette override of the ESP32-DIV defaults (MIT, (c) CiferTech).
-#define BG_Dark        0x1064   // #160e26 deep purple
+#define BB_RED         0xD165   // #D32F2F blood red (Blackbeard accent)
+#define BG_Dark        0x0000   // true black
 #define BG_Light       0xf7de
-#define FG_Dark        0x20A6   // #241536 panel purple
+#define FG_Dark        0x1861   // #1a0e0e near-black warm panel
 #define FG_Light       0xe73c
-#define LINE_Dark      0x49AD   // #4a3568 purple line
+#define LINE_Dark      0x5945   // #5a2a2a dark red line
 #define LINE_Light     0x8410
-#define ICON_Dark      0xF628   // #f5c542 gold
+#define ICON_Dark      0xD165   // blood red
 #define ICON_Light     0xFBE4
 #define TEXT_Dark      0xFFFF
 #define TEXT_Light     0x0000
-#define UI_ACCENT      0xF628   // gold
+#define UI_ACCENT      0xD165   // blood red
 
-#define L_Dark        0x49AD    // #4a3568 dim purple label
+#define L_Dark        0x69C7    // #6b3a3a dim red-gray label
 #define L_Light       0xC618
 
 // Default background for feature screens (separate from main menu background).
@@ -84,7 +85,7 @@ uint16_t uiUniversalColor();
 #define ESP32DIV_NAME "ESP32-DIV"
 #endif
 #ifndef ESP32DIV_VERSION
-#define ESP32DIV_VERSION "BB0.1 (DIV1.7.2)"
+#define ESP32DIV_VERSION "BB0.3 (DIV1.7.2)"
 #endif
 
 

@@ -8,7 +8,7 @@ static AppSettings g_settings;
 AppSettings& settings() { return g_settings; }
 
 static const AccentOption kAccentPresets[] = {
-  {"Gold",   0xF628},   // Blackbeard default (was "Orange" 0xFBE4 in ESP32-DIV)
+  {"Red",    0xD165},   // Blackbeard default (blood red; was "Orange" in ESP32-DIV)
   {"Green",  0xB721},
   {"Red",    0xF800},
   {"Cyan",   0x07FF},

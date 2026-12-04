@@ -1250,17 +1250,18 @@ void displayLogo(uint16_t color, int displayTime) {
   // Blackbeard reskin: Jolly Roger boot splash in place of the upstream logo.
   tft.drawBitmap(logoX, logoY, bitmap_icon_blackbeard, bitmapWidth, bitmapHeight, color);
 
-  tft.setTextColor(color);
   tft.setTextFont(1);
 
-  // Blackbeard reskin: product name shown as BLACKBEARD; ESP32-DIV/CiferTech
-  // kept as the upstream credit below (MIT attribution preserved).
+  // Blackbeard reskin: black/red/white. Skull drawn in `color` (white); the
+  // BLACKBEARD title in blood red; the upstream credit dimmed (MIT attribution).
+  tft.setTextColor(BB_RED);
   tft.setTextSize(2);
   int16_t textX = screenWidth / 4;
   int16_t textY = logoY + bitmapHeight + 10;
   tft.setCursor(textX, textY);
   tft.print("BLACKBEARD");
 
+  tft.setTextColor(0x8410);   // dim gray credit
   tft.setTextSize(1);
   textX = screenWidth / 4;
   textY += 20;
