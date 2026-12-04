@@ -29,6 +29,8 @@ AP.add_argument("--dur", type=int, default=7000, help="ms per tour step")
 AP.add_argument("--width", type=int, default=1366)
 AP.add_argument("--height", type=int, default=768)
 AP.add_argument("--steps", type=int, default=10)
+AP.add_argument("--only", default="", help="comma step indices for a teaser, e.g. 0,1,6,7")
+AP.add_argument("--name", default="blackbeard-tour", help="output file stem")
 args = AP.parse_args()
 
 outdir = Path(args.out).resolve()
@@ -36,8 +38,11 @@ viddir = outdir / "_vid"
 viddir.mkdir(parents=True, exist_ok=True)
 
 # total run = steps * dur + lead-in/out buffers
-run_s = (args.steps * args.dur) / 1000 + 4
+nsteps = len([x for x in args.only.split(",") if x.strip()]) if args.only else args.steps
+run_s = (nsteps * args.dur) / 1000 + 3.5
 url = args.url.rstrip("/") + f"/?tour=1&dur={args.dur}"
+if args.only:
+    url += f"&only={args.only}"
 
 print(f"Recording {url}  (~{run_s:.0f}s, {args.width}x{args.height})")
 with sync_playwright() as p:
@@ -58,7 +63,7 @@ with sync_playwright() as p:
 webms = sorted(viddir.glob("*.webm"), key=lambda f: f.stat().st_mtime)
 if not webms:
     sys.exit("No video produced.")
-final_webm = outdir / "blackbeard-tour.webm"
+final_webm = outdir / (args.name + ".webm")
 shutil.move(str(webms[-1]), str(final_webm))
 for leftover in viddir.glob("*.webm"):
     leftover.unlink()
@@ -70,7 +75,7 @@ print(f"Wrote {final_webm} ({final_webm.stat().st_size // 1024} KB)")
 
 ffmpeg = shutil.which("ffmpeg")
 if ffmpeg:
-    mp4 = outdir / "blackbeard-tour.mp4"
+    mp4 = outdir / (args.name + ".mp4")
     subprocess.run([ffmpeg, "-y", "-i", str(final_webm),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                     str(mp4)], check=False)

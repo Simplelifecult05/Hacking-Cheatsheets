@@ -52,6 +52,15 @@
       flav: "Now go make some noise — legally." }
   ];
 
+  // Optional subset for teasers: ?only=0,6,7 plays just those step indices.
+  var PLAY = STEPS;
+  var onlyParam = qs.get("only");
+  if (onlyParam) {
+    var pick = onlyParam.split(",").map(function (x) { return parseInt(x.trim(), 10); })
+      .filter(function (x) { return x >= 0 && x < STEPS.length; });
+    if (pick.length) PLAY = pick.map(function (x) { return STEPS[x]; });
+  }
+
   var root, ring, card, dotsEl, i = 0, timer = null, paused = false;
 
   function el(tag, cls, html) {
@@ -85,7 +94,7 @@
   }
 
   function place() {
-    var s = STEPS[i], target = s.sel ? document.querySelector(s.sel) : null;
+    var s = PLAY[i], target = s.sel ? document.querySelector(s.sel) : null;
     if (!target) {
       ring.classList.add("center"); card.classList.add("center");
       return;
@@ -108,9 +117,9 @@
   }
 
   function render() {
-    var s = STEPS[i];
-    var dots = STEPS.map(function (_, k) { return '<i class="' + (k === i ? "on" : "") + '"></i>'; }).join("");
-    var last = i === STEPS.length - 1;
+    var s = PLAY[i];
+    var dots = PLAY.map(function (_, k) { return '<i class="' + (k === i ? "on" : "") + '"></i>'; }).join("");
+    var last = i === PLAY.length - 1;
     card.innerHTML =
       '<button class="skip" title="Close tour">✕</button>' +
       "<h4>" + s.title + "</h4>" +
@@ -124,7 +133,7 @@
     card.querySelectorAll("[data-act]").forEach(function (btn) {
       btn.onclick = function () {
         var a = btn.getAttribute("data-act");
-        if (a === "next") go(last ? STEPS.length : i + 1);
+        if (a === "next") go(last ? PLAY.length : i + 1);
         else go(i - 1);
       };
     });
@@ -136,10 +145,10 @@
   }
 
   function go(n) {
-    if (n >= STEPS.length) { if (LOOP) { n = 0; } else { return stop(); } }
+    if (n >= PLAY.length) { if (LOOP) { n = 0; } else { return stop(); } }
     if (n < 0) n = 0;
     i = n;
-    var s = STEPS[i];
+    var s = PLAY[i];
     if (s.view) showView(s.view);
     setTimeout(function () { render(); place(); arm(); }, s.view ? 180 : 0);
   }

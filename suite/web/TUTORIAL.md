@@ -20,7 +20,8 @@ Files: `tour.js`, `tour.css` (also inlined into the offline `blackbeard.html` by
 
 ## 2. The video
 
-- **File:** [`media/blackbeard-tour.mp4`](media/blackbeard-tour.mp4) — 1366×768, ~76s, H.264.
+- **Full tour:** [`media/blackbeard-tour.mp4`](media/blackbeard-tour.mp4) — 1366×768, ~76s, H.264.
+- **Teaser:** [`media/blackbeard-teaser.mp4`](media/blackbeard-teaser.mp4) — ~23s, the four highlight steps (Welcome, Katakuri, Doflamingo report, Enel flash).
 - **Re-record anytime** (needs the local server running + Playwright):
   ```powershell
   # one-time setup:
@@ -51,8 +52,12 @@ to a TTS tool. Keep it calm and confident; the visuals do the work.
 
 ### Shot list / storyboard notes
 - Each row = one auto-advancing tour step; the spotlight + caption are already on screen, so no extra editing is required.
-- For a **short teaser** (~20s): record with `--dur 3500` and trim to the Welcome,
-  Doflamingo report, and Enel flash steps.
+- For a **short teaser** (~20s): pick highlight steps by index with `--only` —
+  ```powershell
+  python tools/record_tour.py --only 0,1,6,7 --dur 4800 --name blackbeard-teaser
+  ```
+  (Step indices are the row order above, 0-based. `?only=0,1,6,7` also works live
+  in the browser.)
 - For **captions-only** (no voice): the tour cards already read as subtitles —
   publish the raw video as-is.
 - The CYD *flashing in action* needs the hardware on camera; record that as a
