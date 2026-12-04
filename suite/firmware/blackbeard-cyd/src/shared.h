@@ -27,18 +27,18 @@ uint16_t uiUniversalColor();
 
 // Blackbeard reskin: black base, blood-red accents, white text
 // Cosmetic-only palette override of the ESP32-DIV defaults (MIT, (c) CiferTech).
-#define BB_RED         0xD165   // #D32F2F blood red (Blackbeard accent)
+#define BB_RED         0xF800   // bright red (Blackbeard accent)
 #define BG_Dark        0x0000   // true black
 #define BG_Light       0xf7de
 #define FG_Dark        0x1861   // #1a0e0e near-black warm panel
 #define FG_Light       0xe73c
 #define LINE_Dark      0x5945   // #5a2a2a dark red line
 #define LINE_Light     0x8410
-#define ICON_Dark      0xD165   // blood red
+#define ICON_Dark      0xF800   // bright red
 #define ICON_Light     0xFBE4
 #define TEXT_Dark      0xFFFF
 #define TEXT_Light     0x0000
-#define UI_ACCENT      0xD165   // blood red
+#define UI_ACCENT      0xF800   // bright red
 
 #define L_Dark        0x69C7    // #6b3a3a dim red-gray label
 #define L_Light       0xC618

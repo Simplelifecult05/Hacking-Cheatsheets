@@ -30,11 +30,22 @@ bool feature_exit_requested = false;
 
 const int NUM_MENU_ITEMS = 8;
 const char *menu_items[NUM_MENU_ITEMS] = {
+    "Grand Line",
+    "Cannons",
+    "Cargo",
+    "Helm",
+    "Den Den",
+    "Buster Call",
+    "Arsenal",
+    "Log Pose"};
+
+// Blackbeard reskin: small function hint under each One Piece-themed name.
+const char *menu_hints[NUM_MENU_ITEMS] = {
     "WiFi",
     "2.4GHz",
     "More",
     "Settings",
-    "Bluetooth",
+    "BT",
     "SubGHz",
     "Tools",
     "About"};
@@ -1066,6 +1077,21 @@ static void drawMainMenuOtherTripleIcons(int x_position, int y_position, uint16_
     tft.drawBitmap(ix + 32 + MAIN_MENU_OTHER_ICON_GAP * 2, iy, bitmap_icon_down_dots, 16, 16, iconColor);
 }
 
+// Blackbeard reskin: draw a menu card's themed name (font2) + dim function hint (font1).
+static void drawMenuCardLabel(int idx, int x, int y, uint16_t nameColor) {
+  tft.setTextFont(2);
+  tft.setTextColor(nameColor, UI_FG);
+  int tw = tft.textWidth(menu_items[idx]);
+  tft.setCursor(x + (100 - tw) / 2, y + 27);
+  tft.print(menu_items[idx]);
+  tft.setTextFont(1);
+  tft.setTextColor(UI_DIM_TEXT, UI_FG);
+  int hw = tft.textWidth(menu_hints[idx]);
+  tft.setCursor(x + (100 - hw) / 2, y + 46);
+  tft.print(menu_hints[idx]);
+  tft.setTextFont(2);
+}
+
 void displayMenu() {
 
   setTouchButtonInputEnabled(false);
@@ -1102,15 +1128,10 @@ const uint16_t icon_colors[NUM_MENU_ITEMS] = {
             if (i == MAIN_MENU_OTHER_IDX) {
                 drawMainMenuOtherTripleIcons(x_position, y_position, icon_colors[i]);
             } else {
-                tft.drawBitmap(x_position + 42, y_position + 10, bitmap_icons[i], 16, 16, icon_colors[i]);
+                tft.drawBitmap(x_position + 42, y_position + 6, bitmap_icons[i], 16, 16, icon_colors[i]);
             }
 
-            tft.setTextColor(UI_TEXT, UI_FG);
-            int textWidth = tft.textWidth(menu_items[i]);
-            int textX = x_position + (100 - textWidth) / 2;
-            int textY = y_position + 30;
-            tft.setCursor(textX, textY);
-            tft.print(menu_items[i]);
+            drawMenuCardLabel(i, x_position, y_position, UI_TEXT);
         }
         menu_initialized = true;
         last_menu_index = -1;
@@ -1130,13 +1151,9 @@ const uint16_t icon_colors[NUM_MENU_ITEMS] = {
                 if (last_menu_index == MAIN_MENU_OTHER_IDX) {
                     drawMainMenuOtherTripleIcons(x_position, y_position, icon_colors[last_menu_index]);
                 } else {
-                    tft.drawBitmap(x_position + 42, y_position + 10, bitmap_icons[last_menu_index], 16, 16, icon_colors[last_menu_index]);
+                    tft.drawBitmap(x_position + 42, y_position + 6, bitmap_icons[last_menu_index], 16, 16, icon_colors[last_menu_index]);
                 }
-                int textWidth = tft.textWidth(menu_items[last_menu_index]);
-                int textX = x_position + (100 - textWidth) / 2;
-                int textY = y_position + 30;
-                tft.setCursor(textX, textY);
-                tft.print(menu_items[last_menu_index]);
+                drawMenuCardLabel(last_menu_index, x_position, y_position, UI_TEXT);
             }
         }
 
@@ -1152,13 +1169,9 @@ const uint16_t icon_colors[NUM_MENU_ITEMS] = {
         if (current_menu_index == MAIN_MENU_OTHER_IDX) {
             drawMainMenuOtherTripleIcons(x_position, y_position, SELECTED_ICON_COLOR);
         } else {
-            tft.drawBitmap(x_position + 42, y_position + 10, bitmap_icons[current_menu_index], 16, 16, SELECTED_ICON_COLOR);
+            tft.drawBitmap(x_position + 42, y_position + 6, bitmap_icons[current_menu_index], 16, 16, SELECTED_ICON_COLOR);
         }
-        int textWidth = tft.textWidth(menu_items[current_menu_index]);
-        int textX = x_position + (100 - textWidth) / 2;
-        int textY = y_position + 30;
-        tft.setCursor(textX, textY);
-        tft.print(menu_items[current_menu_index]);
+        drawMenuCardLabel(current_menu_index, x_position, y_position, UI_ICON);
 
         last_menu_index = current_menu_index;
     }
@@ -4539,7 +4552,8 @@ void setup() {
 #else
   // Avoid SD mount via settingsLoad on v1 (same crash as step 3).
   settingsApplyBoardTouchDefaults();
-  Serial.println("[boot] settings defaults (v1, SD deferred)");
+  settingsLoadNvs();   // Blackbeard: restore flash-saved settings/calibration (no SD needed)
+  Serial.println("[boot] settings defaults + NVS (v1, SD deferred)");
 #endif
   applyThemeToPalette(settings().theme);
   setBrightness(settings().brightness);

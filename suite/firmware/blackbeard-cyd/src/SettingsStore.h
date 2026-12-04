@@ -41,3 +41,4 @@ const char* settingsBoardProfileId();
 void settingsApplyBoardTouchDefaults();
 bool settingsLoad();
 bool settingsSave();
+bool settingsLoadNvs();

@@ -1,5 +1,6 @@
 #include <ArduinoJson.h>
 #include <SD.h>
+#include <Preferences.h>
 #include "SettingsStore.h"
 #include "utils.h"
 
@@ -7,10 +8,51 @@
 static AppSettings g_settings;
 AppSettings& settings() { return g_settings; }
 
+// Blackbeard: NVS/flash persistence so settings (incl. touch calibration) survive
+// without an SD card. Upstream stored settings only on SD and skipped loading on
+// classic ESP32; this gives a safe, SD-free path.
+static Preferences s_prefs;
+static bool nvsSave() {
+  if (!s_prefs.begin("bbset", false)) return false;
+  auto& s = g_settings;
+  s_prefs.putUChar("bright", s.brightness);
+  s_prefs.putUChar("theme", (uint8_t)s.theme);
+  s_prefs.putUChar("accent", s.accentColor);
+  s_prefs.putBool("neo", s.neopixelEnabled);
+  s_prefs.putBool("awifi", s.autoWifiScan);
+  s_prefs.putBool("able", s.autoBleScan);
+  s_prefs.putUShort("txmin", s.touchXMin);
+  s_prefs.putUShort("txmax", s.touchXMax);
+  s_prefs.putUShort("tymin", s.touchYMin);
+  s_prefs.putUShort("tymax", s.touchYMax);
+  s_prefs.putBool("tset", true);
+  s_prefs.end();
+  return true;
+}
+bool settingsLoadNvs() {
+  if (!s_prefs.begin("bbset", true)) return false;
+  if (!s_prefs.isKey("theme")) { s_prefs.end(); return false; }
+  auto& s = g_settings;
+  s.brightness      = s_prefs.getUChar("bright", s.brightness);
+  s.theme           = (Theme)s_prefs.getUChar("theme", (uint8_t)s.theme);
+  s.accentColor     = accentPresetClamp(s_prefs.getUChar("accent", s.accentColor));
+  s.neopixelEnabled = s_prefs.getBool("neo", s.neopixelEnabled);
+  s.autoWifiScan    = s_prefs.getBool("awifi", s.autoWifiScan);
+  s.autoBleScan     = s_prefs.getBool("able", s.autoBleScan);
+  if (s_prefs.getBool("tset", false)) {
+    s.touchXMin = s_prefs.getUShort("txmin", s.touchXMin);
+    s.touchXMax = s_prefs.getUShort("txmax", s.touchXMax);
+    s.touchYMin = s_prefs.getUShort("tymin", s.touchYMin);
+    s.touchYMax = s_prefs.getUShort("tymax", s.touchYMax);
+  }
+  s_prefs.end();
+  return true;
+}
+
 static const AccentOption kAccentPresets[] = {
-  {"Red",    0xD165},   // Blackbeard default (blood red; was "Orange" in ESP32-DIV)
+  {"Red",    0xF800},   // Blackbeard default (bright red)
   {"Green",  0xB721},
-  {"Red",    0xF800},
+  {"Orange", 0xFBE4},
   {"Cyan",   0x07FF},
   {"Purple", 0xF81F},
   {"Yellow", 0xFFE0},
@@ -126,19 +168,20 @@ bool settingsLoad() {
 }
 
 bool settingsSave() {
+  bool nvs_ok = nvsSave();   // always persist to flash (survives no-SD)
   sdRetryMount();
 
   if (!ensureDir("/config")) {
     sd_mounted = false;
-    if (!ensureDir("/config")) return false;
+    if (!ensureDir("/config")) return nvs_ok;
   }
 
   File f = SD.open(SETTINGS_PATH, FILE_WRITE);
   if (!f) {
     sd_mounted = false;
-    if (!mountSD()) return false;
+    if (!mountSD()) return nvs_ok;
     f = SD.open(SETTINGS_PATH, FILE_WRITE);
-    if (!f) return false;
+    if (!f) return nvs_ok;
   }
 
   auto& s = g_settings;
@@ -160,5 +203,5 @@ bool settingsSave() {
 
   bool ok = serializeJson(doc, f) > 0;
   f.close();
-  return ok;
+  return ok || nvs_ok;
 }
