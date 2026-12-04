@@ -1,12 +1,12 @@
 {
   "name": "Blackbeard-CYD",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32",
       "parts": [
-        { "path": "firmware/blackbeard-cyd-v0.4.1.bin", "offset": 0 }
+        { "path": "firmware/blackbeard-cyd-v0.4.2.bin", "offset": 0 }
       ]
     }
   ]

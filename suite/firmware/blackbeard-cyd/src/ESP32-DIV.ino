@@ -4563,7 +4563,6 @@ void setup() {
 #else
   // Avoid SD mount via settingsLoad on v1 (same crash as step 3).
   settingsApplyBoardTouchDefaults();
-  settingsLoadNvs();   // Blackbeard: restore flash-saved settings/calibration (no SD needed)
   Serial.println("[boot] settings defaults + NVS (v1, SD deferred)");
 #endif
   applyThemeToPalette(settings().theme);
