@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="data/theme.css">
 <link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="threatintel.css">
 </head>
 <body data-theme="reference">
 <div id="fx" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -23,6 +24,7 @@
       <button data-view="llm" title="LLM prompt-injection lab"><i class="sprite" data-sprite="doflamingo" data-section="llm"></i><b>Doflamingo</b><span>LLM&nbsp;Lab</span></button>
       <button data-view="cyd" title="CYD firmware flash"><i class="sprite" data-sprite="enel" data-section="cyd"></i><b>Enel</b><span>CYD&nbsp;Flash</span></button>
       <button data-view="wireless" title="Wireless / WiFi"><i class="sprite" data-sprite="apoo" data-section="wireless"></i><b>Apoo</b><span>Wireless</span></button>
+      <button data-view="threatintel" title="Threat intel / defense"><i class="sprite" data-sprite="marco" data-section="threatintel"></i><b>Marco</b><span>Threat&nbsp;Intel</span></button>
     </nav>
   </header>
 
@@ -152,6 +154,38 @@ pwsh ./llm_probe.ps1 -Config config.json -Only prompt-injection,jailbreak</pre>
       <button class="btn ghost" id="wardriveSample" style="margin-left:10px">Load sample</button>
       <div id="wardriveOut"></div>
     </section>
+
+    <!-- THREAT INTEL -->
+    <section class="view" id="view-threatintel">
+      <div class="section-head"><h2 class="has-sprite"><i class="sprite head-sprite" data-sprite="marco" data-section="threatintel"></i>Marco · Threat Intel</h2><p class="flavor">Tori Tori no Mi, Model: Phoenix — the blue flames of regeneration. Track the exploits hitting the world right now, and how to <b>detect</b>, <b>isolate</b>, and <b>defend</b>.</p></div>
+      <div class="banner"><b>Defensive reference.</b> This is curated and auto-refreshed intelligence — what each issue is, how to spot exposure, how to contain it, and how to fix it. No exploit code or PoCs ship here. The self-scan is <b>read-only</b>: run it only on systems you own or are authorized to assess.</div>
+
+      <div class="ti-controls">
+        <input id="tiSearch" type="search" placeholder="Search CVEs, products, crypto weaknesses…" autocomplete="off">
+      </div>
+      <div class="ti-filters chips" id="tiChips"></div>
+      <div id="tiStats"></div>
+      <div class="ti-list" id="tiList"></div>
+
+      <div class="ti-scan prose">
+        <h3>Self-scan — find &amp; isolate (read-only)</h3>
+        <p class="note">Checks this machine for exposure to high-impact issues in the catalog (SMBv1/EternalBlue, Log4Shell jars, old OpenSSH/OpenSSL, legacy TLS, Defender status) and prints detect / isolate / mitigate guidance. It <b>changes nothing</b>.</p>
+        <div class="snip"><pre>cd suite/threat-intel
+pwsh ./selfscan.ps1            # formatted report
+pwsh ./selfscan.ps1 -Json &gt; selfscan.json</pre>
+          <div class="bar"><button class="copy" data-copy="cd suite/threat-intel&#10;pwsh ./selfscan.ps1">Copy</button></div>
+        </div>
+
+        <h3>Keep it current</h3>
+        <p class="note">Pull the latest actively-exploited CVEs (CISA KEV) and recent critical CVEs (NVD) into the catalog, then rebuild this view. Seed entries are always preserved.</p>
+        <div class="snip"><pre>cd suite/threat-intel
+python -I refresh.py                 # fetch + merge + rebuild web data
+python -I refresh.py --no-fetch      # rebuild from catalog.json only (offline)</pre>
+          <div class="bar"><button class="copy" data-copy="cd suite/threat-intel&#10;python -I refresh.py">Copy</button></div>
+        </div>
+        <p class="note">Schedule it (e.g. a Cloudroom Loop or cron) so the catalog never goes stale. Sources: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV ↗</a> · <a href="https://nvd.nist.gov/" target="_blank" rel="noopener">NVD ↗</a>. See <code>suite/threat-intel/README.md</code>.</p>
+      </div>
+    </section>
   </main>
 
   <footer>☠ BLACKBEARD · built on the Hacking-Cheatsheets repo · for authorized security testing & education only</footer>
@@ -161,5 +195,7 @@ pwsh ./llm_probe.ps1 -Config config.json -Only prompt-injection,jailbreak</pre>
 <script src="data/theme.js"></script>
 <script src="app.js"></script>
 <script src="tour.js"></script>
+<script src="data/threatintel.js"></script>
+<script src="threatintel.js"></script>
 </body>
 </html>

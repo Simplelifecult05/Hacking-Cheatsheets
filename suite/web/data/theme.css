@@ -10,3 +10,5 @@ body[data-theme="cyd"]{--accent:#f5c518;--accent2:#ffe564;--ambient:#ffd400;--on
 .tabs button[data-view="cyd"]{--tab-accent:#f5c518}
 body[data-theme="wireless"]{--accent:#1fb6c9;--accent2:#6ff0ff;--ambient:#22d3ee;--on-accent:#04181c;--shade:#11646f;--highlight:#b7f8ff}
 .tabs button[data-view="wireless"]{--tab-accent:#1fb6c9}
+body[data-theme="threatintel"]{--accent:#3f7bf2;--accent2:#7bb0ff;--ambient:#3f7bf2;--on-accent:#030a1a;--shade:#234485;--highlight:#bdd8ff}
+.tabs button[data-view="threatintel"]{--tab-accent:#3f7bf2}

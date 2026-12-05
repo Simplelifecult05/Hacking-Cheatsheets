@@ -1,0 +1,46 @@
+/* Marco · Threat Intel — catalog + self-scan UI. Reuses base tokens from styles.css. */
+.ti-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+.ti-controls input[type="search"]{flex:1;min-width:220px}
+#tiStats{color:var(--dim,#9fb0c3);font-size:13px;margin:6px 0 14px}
+#tiStats b{color:var(--accent,#3f7bf2)}
+
+.ti-filters{display:flex;flex-wrap:wrap;gap:6px}
+.ti-filters .chip{cursor:pointer;user-select:none}
+
+.ti-list{display:flex;flex-direction:column;gap:10px}
+.ti-item{border:1px solid var(--line,#28344a);border-radius:12px;background:var(--card,#131b28);
+  overflow:hidden;transition:border-color .15s}
+.ti-item:hover{border-color:var(--accent,#3f7bf2)}
+.ti-head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.ti-head .sev{flex:none;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;color:#0a0a0a}
+.sev-critical{background:#ff4d4f}
+.sev-high{background:#ff8a3d}
+.sev-medium{background:#f5c518}
+.sev-low{background:#7bb0ff}
+.ti-head .ti-title{flex:1;font-weight:700;line-height:1.3}
+.ti-head .ti-id{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--dim,#9fb0c3)}
+.ti-head .ti-src{flex:none;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;
+  padding:2px 7px;border-radius:6px;border:1px solid var(--line,#28344a);color:var(--dim,#9fb0c3)}
+.ti-src.src-seed{color:#7bb0ff;border-color:#2b4b7a}
+.ti-src.src-cisa-kev{color:#ff8a3d;border-color:#6b4522}
+.ti-src.src-nvd{color:#9fe8b0;border-color:#2c5a39}
+.ti-head .ti-chev{flex:none;color:var(--dim,#9fb0c3);transition:transform .15s}
+.ti-item.open .ti-chev{transform:rotate(90deg)}
+
+.ti-body{display:none;padding:2px 14px 14px;border-top:1px solid var(--line,#28344a)}
+.ti-item.open .ti-body{display:block}
+.ti-body .ti-meta{color:var(--dim,#9fb0c3);font-size:12.5px;margin:10px 0}
+.ti-body .ti-sum{margin:8px 0 12px}
+.ti-steps{display:grid;gap:8px}
+.ti-step{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:start}
+.ti-step b{font-size:11px;letter-spacing:.5px;text-transform:uppercase;padding-top:2px}
+.ti-step.detect b{color:#7bb0ff}
+.ti-step.isolate b{color:#f5c518}
+.ti-step.mitigate b{color:#9fe8b0}
+.ti-refs{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.ti-refs a{font-size:12.5px}
+.ti-empty{color:var(--dim,#9fb0c3);padding:18px;text-align:center}
+
+.ti-scan{margin-top:26px}
+@media (max-width:560px){ .ti-step{grid-template-columns:1fr} .ti-head .ti-id{display:none} }

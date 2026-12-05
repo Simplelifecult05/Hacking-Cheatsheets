@@ -39,6 +39,8 @@ $boot = @'
     (0, eval)(dec("bb-theme"));   // window.BB_THEME
     (0, eval)(dec("bb-app"));     // the app IIFE
     (0, eval)(dec("bb-tour"));    // guided tour overlay
+    (0, eval)(dec("bb-ti-data")); // window.BB_THREATINTEL
+    (0, eval)(dec("bb-ti"));      // threat-intel renderer
   } catch (e) {
     document.body.innerHTML = '<p style="color:#eee;font-family:sans-serif;padding:24px">' +
       'Blackbeard failed to start: ' + (e && e.message ? e.message : e) + '</p>';
@@ -51,10 +53,13 @@ $repl = [ordered]@{
   '<link rel="stylesheet" href="styles.css">'      = "<style>`n$(Css (& $read 'styles.css'))`n</style>"
   '<link rel="stylesheet" href="data/theme.css">'  = "<style>`n$(Css (& $read 'data/theme.css'))`n</style>"
   '<link rel="stylesheet" href="tour.css">'        = "<style>`n$(Css (& $read 'tour.css'))`n</style>"
+  '<link rel="stylesheet" href="threatintel.css">' = "<style>`n$(Css (& $read 'threatintel.css'))`n</style>"
   '<script src="data/index.js"></script>'          = (Payload 'bb-index' 'data/index.js')
   '<script src="data/theme.js"></script>'          = (Payload 'bb-theme' 'data/theme.js')
   '<script src="app.js"></script>'                 = (Payload 'bb-app' 'app.js') + "`n" + $boot
   '<script src="tour.js"></script>'                = (Payload 'bb-tour' 'tour.js')
+  '<script src="data/threatintel.js"></script>'    = (Payload 'bb-ti-data' 'data/threatintel.js')
+  '<script src="threatintel.js"></script>'         = (Payload 'bb-ti' 'threatintel.js')
 }
 foreach ($k in $repl.Keys) {
   $n = ([regex]::Matches($html, [regex]::Escape($k))).Count

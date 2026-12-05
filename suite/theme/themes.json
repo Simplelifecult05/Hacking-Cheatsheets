@@ -6,6 +6,7 @@
     "builder":   { "villain": "Caesar Clown", "role": "Command Builder", "sprite": "caesar",     "laugh": "Shurororo", "accent": "#2fbf71", "accent2": "#8dff6b", "ambient": "#39ff14", "onAccent": "#06140b" },
     "llm":       { "villain": "Doflamingo",   "role": "LLM Lab",         "sprite": "doflamingo", "laugh": "Fufufu",   "accent": "#ff3d9a", "accent2": "#ff86c8", "ambient": "#ff2d95", "onAccent": "#1a0610" },
     "cyd":       { "villain": "Enel",         "role": "CYD Flash",       "sprite": "enel",       "laugh": "Yahahaha", "accent": "#f5c518", "accent2": "#ffe564", "ambient": "#ffd400", "onAccent": "#1a1400" },
-    "wireless":  { "villain": "Scratchmen Apoo", "role": "Wireless",     "sprite": "apoo",       "laugh": "Dohdohdoh", "accent": "#1fb6c9", "accent2": "#6ff0ff", "ambient": "#22d3ee", "onAccent": "#04181c" }
+    "wireless":  { "villain": "Scratchmen Apoo", "role": "Wireless",     "sprite": "apoo",       "laugh": "Dohdohdoh", "accent": "#1fb6c9", "accent2": "#6ff0ff", "ambient": "#22d3ee", "onAccent": "#04181c" },
+    "threatintel": { "villain": "Marco",         "role": "Threat Intel",  "sprite": "marco",      "laugh": "Reborn",    "accent": "#3f7bf2", "accent2": "#7bb0ff", "ambient": "#3f7bf2", "onAccent": "#030a1a" }
   }
 }

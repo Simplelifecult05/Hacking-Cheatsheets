@@ -19,7 +19,7 @@ New-Item -ItemType Directory -Force $Web, $Cyd | Out-Null
 
 $themes = Get-Content -Raw (Join-Path $Here 'themes.json')  | ConvertFrom-Json
 $spr    = Get-Content -Raw (Join-Path $Here 'sprites.json') | ConvertFrom-Json
-$order  = 'reference','builder','llm','cyd','wireless'
+$order  = 'reference','builder','llm','cyd','wireless','threatintel'
 $idx    = @{ '.'=0; 'a'=1; 'b'=2; 'w'=3; 'k'=4; 's'=5; 'h'=6 }
 $Size   = [int]$spr.size
 if ($Size % 2) { throw "Sprite size must be even for 4-bit packing (got $Size)" }
