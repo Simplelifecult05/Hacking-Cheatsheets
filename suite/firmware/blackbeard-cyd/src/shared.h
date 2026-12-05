@@ -85,7 +85,7 @@ uint16_t uiUniversalColor();
 #define ESP32DIV_NAME "ESP32-DIV"
 #endif
 #ifndef ESP32DIV_VERSION
-#define ESP32DIV_VERSION "BB0.3 (DIV1.7.2)"
+#define ESP32DIV_VERSION "BB0.5 (DIV1.7.2)"
 #endif
 
 

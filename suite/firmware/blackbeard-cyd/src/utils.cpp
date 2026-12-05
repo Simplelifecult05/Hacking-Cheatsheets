@@ -1202,39 +1202,43 @@ void restoreSdAfterSharedSpi() {
   requestStatusBarRedraw();
 }
 
+// Blackbeard reskin: the upstream animated skull loader is replaced with OUR
+// Jolly Roger (same skull as the boot splash) plus a procedural spinner ring,
+// so boot and loading screens share one identity and don't read as ESP32-DIV.
+// Signature is unchanged so every existing call site keeps working.
 void loading(int frameDelay, uint16_t color, int16_t x, int16_t y, int repeats, bool center) {
-  int16_t bitmapWidth = 100;
-  int16_t bitmapHeight = 120;
-  int16_t logoX = x;
-  int16_t logoY = y;
+  const int16_t SK = 150;                       // Jolly Roger size (matches splash)
+  int16_t screenWidth = tft.width();
+  int16_t screenHeight = tft.height();
+  int16_t logoX = center ? (screenWidth - SK) / 2 : x;
+  int16_t logoY = center ? (screenHeight - SK) / 2 - 18 : y;
 
-  if (center) {
-    int16_t screenWidth = tft.width();
-    int16_t screenHeight = tft.height();
-    logoX = (screenWidth - bitmapWidth) / 2;
-    logoY = (screenHeight - bitmapHeight) / 2;
+  tft.fillScreen(TFT_BLACK);
+  tft.drawBitmap(logoX, logoY, bitmap_icon_blackbeard, SK, SK, color);
+
+  // Spinner: a ring of dots below the skull; one bright "head" chases around a
+  // dim track. A short fading tail gives it motion.
+  const int DOTS = 12;
+  const int16_t cx = screenWidth / 2;
+  const int16_t cy = logoY + SK + 20;
+  const int16_t rad = 15;
+  const uint16_t dim = 0x2965;                  // dark gray track
+  int px[DOTS], py[DOTS];
+  for (int d = 0; d < DOTS; d++) {
+    float a = (d / (float)DOTS) * 2.0f * PI - PI / 2.0f;
+    px[d] = cx + (int16_t)(cos(a) * rad);
+    py[d] = cy + (int16_t)(sin(a) * rad);
   }
 
-  const unsigned char* bitmaps[] = {
-    bitmap_icon_skull_loading_1,
-    bitmap_icon_skull_loading_2,
-    bitmap_icon_skull_loading_3,
-    bitmap_icon_skull_loading_4,
-    bitmap_icon_skull_loading_5,
-    bitmap_icon_skull_loading_6,
-    bitmap_icon_skull_loading_7,
-    bitmap_icon_skull_loading_8,
-    bitmap_icon_skull_loading_9,
-    bitmap_icon_skull_loading_10
-  };
-  const int numFrames = 10;
-
-  for (int r = 0; r < repeats; r++) {
-    for (int i = 0; i < numFrames; i++) {
-      tft.fillRect(logoX, logoY, bitmapWidth, bitmapHeight, TFT_BLACK);
-      tft.drawBitmap(logoX, logoY, bitmaps[i], bitmapWidth, bitmapHeight, color);
-      delay(frameDelay);
+  int totalSteps = (repeats < 1 ? 1 : repeats) * DOTS;
+  for (int s = 0; s < totalSteps; s++) {
+    int head = s % DOTS;
+    for (int d = 0; d < DOTS; d++) {
+      int dist = (head - d + DOTS) % DOTS;      // 0 = head, grows along the tail
+      uint16_t c = (dist == 0) ? color : (dist <= 2 ? color : dim);
+      tft.fillCircle(px[d], py[d], 2, c);
     }
+    delay(frameDelay);
   }
 }
 

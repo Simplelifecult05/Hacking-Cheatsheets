@@ -8,6 +8,7 @@
 #include <nvs_flash.h>
 #include "ducky.h"
 #include "icon.h"
+#include "theme_icons.h"   // Blackbeard reskin: themed One-Piece main-menu icons
 #include "ir.h"
 #include "gps.h"
 #include "rfid.h"
@@ -51,15 +52,17 @@ const char *menu_hints[NUM_MENU_ITEMS] = {
     "Tools",
     "About"};
 
+// Blackbeard reskin: One-Piece-themed menu icons (tools/make_icons.py) so the
+// menu doesn't read as ESP32-DIV. Order matches menu_items[] / menu_hints[].
 const unsigned char *bitmap_icons[NUM_MENU_ITEMS] = {
-    bitmap_icon_wifi,
-    bitmap_icon_jammer,
-    bitmap_icon_dialog,
-    bitmap_icon_setting,
-    bitmap_icon_spoofer,
-    bitmap_icon_analyzer,
-    bitmap_icon_stat,
-    bitmap_icon_question};
+    bitmap_bb_grandline,    // Grand Line  · WiFi
+    bitmap_bb_cannons,      // Cannons     · 2.4GHz
+    bitmap_bb_cargo,        // Cargo       · More
+    bitmap_bb_helm,         // Helm        · Settings
+    bitmap_bb_denden,       // Den Den     · BT
+    bitmap_bb_bustercall,   // Buster Call · SubGHz
+    bitmap_bb_arsenal,      // Arsenal     · Tools
+    bitmap_bb_logpose};     // Log Pose    · About
 
 int current_menu_index = 0;
 bool is_main_menu = false;
