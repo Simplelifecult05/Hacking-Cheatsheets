@@ -20,7 +20,9 @@ Files: `tour.js`, `tour.css` (also inlined into the offline `blackbeard.html` by
 
 ## 2. The video
 
-- **Full tour:** [`media/blackbeard-tour.mp4`](media/blackbeard-tour.mp4) — 1366×768, ~76s, H.264.
+- **Full tour (with intro):** [`media/blackbeard-tour-intro.mp4`](media/blackbeard-tour-intro.mp4) — 1366×768, ~83s, H.264. This is the headline video: an 8s cinematic Jolly Roger title card + the full guided tour, ominous score throughout.
+- **Cinematic intro only:** [`media/blackbeard-intro.mp4`](media/blackbeard-intro.mp4) — 8.2s storm + animated Jolly Roger + "BLACKBEARD" title reveal. Rebuild/splice with `python tools/make_intro.py` (pure canvas, no paid AI — see below).
+- **Tour without intro:** [`media/blackbeard-tour.mp4`](media/blackbeard-tour.mp4) — ~75s, H.264 (source used by `make_intro.py`).
 - **Teaser:** [`media/blackbeard-teaser.mp4`](media/blackbeard-teaser.mp4) — ~23s, the four highlight steps (Welcome, Katakuri, Doflamingo report, Enel flash).
 - **Re-record anytime** (needs the local server running + Playwright):
   ```powershell
@@ -31,6 +33,12 @@ Files: `tour.js`, `tour.css` (also inlined into the offline `blackbeard.html` by
   ```
   Writes `.webm` (native) and, if `ffmpeg` is on PATH, `.mp4`. Bump `--dur` for a
   slower pace; `--width/--height` for resolution (e.g. `1920 1080`).
+- **Cinematic intro + splice** (no server, no paid AI — pure HTML-canvas storm +
+  Jolly Roger, recorded with Playwright and scored with the local synth):
+  ```powershell
+  python tools/make_intro.py   # -> media/blackbeard-intro.mp4 + media/blackbeard-tour-intro.mp4
+  ```
+  Edit the animation in `tools/intro/intro.html`; re-run to re-render and re-splice.
 
 ## 3. Narration script (voiceover)
 

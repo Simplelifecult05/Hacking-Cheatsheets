@@ -1,0 +1,197 @@
+<!doctype html>
+<!-- Blackbeard cinematic intro — pure canvas, no assets, no network. Recorded to video by tools/make_intro.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#05030a;overflow:hidden}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1366" height="768"></canvas>
+<script>
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const GOLD = '#f5c542', CRIMSON = '#b5213a';
+let t0 = null;
+
+// deterministic pseudo-random (so every recording is identical)
+let _s = 1337;
+function rnd(){ _s = (_s*1664525 + 1013904223) & 0x7fffffff; return _s/0x7fffffff; }
+
+// rain streaks
+const rain = [];
+for(let i=0;i<220;i++) rain.push({x:rnd()*W, y:rnd()*H, len:12+rnd()*22, sp:420+rnd()*520});
+// fog blobs
+const fog = [];
+for(let i=0;i<7;i++) fog.push({x:rnd()*W, y:H*0.45+rnd()*H*0.5, r:220+rnd()*260, ph:rnd()*6.28, sp:0.12+rnd()*0.18});
+// lightning schedule (seconds): time, duration, brightness
+const bolts = [[1.0,0.22,0.55],[2.2,0.16,0.4],[3.6,0.30,0.95],[5.1,0.14,0.35],[6.6,0.26,0.8]];
+
+function lightningAmt(t){
+  let a = 0;
+  for(const [bt,bd,bb] of bolts){
+    if(t>=bt && t<bt+bd){
+      const u = (t-bt)/bd;              // 0..1
+      a = Math.max(a, bb * Math.pow(1-u, 2) * (u<0.12?u/0.12:1));
+    }
+  }
+  return a;
+}
+
+// ---- Jolly Roger (skull + crossbones), centered at cx,cy, scale s ----
+function skull(cx, cy, s, alpha, glow){
+  x.save();
+  x.translate(cx, cy);
+  x.scale(s, s);
+  x.globalAlpha = alpha;
+  x.fillStyle = '#f6f1ff';
+  x.strokeStyle = '#f6f1ff';
+  x.lineCap = 'round';
+  x.shadowColor = 'rgba(180,150,255,'+(0.5*glow)+')';
+  x.shadowBlur = 48*glow;
+
+  // crossbones (behind)
+  x.save();
+  x.lineWidth = 26;
+  for(const ang of [0.62, -0.62]){
+    x.save(); x.rotate(ang);
+    x.beginPath(); x.moveTo(-150,0); x.lineTo(150,0); x.stroke();
+    // knobs
+    for(const ex of [-150,150]){
+      x.beginPath(); x.arc(ex,-13,15,0,7); x.fill();
+      x.beginPath(); x.arc(ex, 13,15,0,7); x.fill();
+    }
+    x.restore();
+  }
+  x.restore();
+
+  // cranium
+  x.beginPath();
+  x.moveTo(-70, 60);
+  x.bezierCurveTo(-110, 55, -118, -30, -78, -72);
+  x.bezierCurveTo(-40, -112, 40, -112, 78, -72);
+  x.bezierCurveTo(118, -30, 110, 55, 70, 60);
+  // jaw
+  x.bezierCurveTo(70, 92, 44, 104, 30, 104);
+  x.lineTo(-30, 104);
+  x.bezierCurveTo(-44, 104, -70, 92, -70, 60);
+  x.closePath();
+  x.fill();
+
+  // eye sockets
+  x.shadowBlur = 0;
+  x.fillStyle = '#05030a';
+  x.beginPath(); x.ellipse(-34, -14, 24, 27, 0.18, 0, 7); x.fill();
+  x.beginPath(); x.ellipse( 34, -14, 24, 27,-0.18, 0, 7); x.fill();
+  // nose
+  x.beginPath(); x.moveTo(0,8); x.lineTo(-12,34); x.lineTo(12,34); x.closePath(); x.fill();
+  // teeth gaps
+  x.lineWidth = 5; x.strokeStyle = '#05030a';
+  x.beginPath(); x.moveTo(-26,70); x.lineTo(-26,104); x.moveTo(0,70); x.lineTo(0,104);
+  x.moveTo(26,70); x.lineTo(26,104); x.moveTo(-40,74); x.lineTo(40,74); x.stroke();
+
+  x.restore();
+}
+
+function titleText(t){
+  // reveal 2.4s -> 3.6s
+  const a = Math.min(1, Math.max(0, (t-2.4)/1.0));
+  if(a<=0) return;
+  x.save();
+  x.globalAlpha = a;
+  const rise = (1-a)*22;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 92px Georgia, "Times New Roman", serif';
+  x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 18; x.shadowOffsetY = 3;
+  // BLACK (white) BEARD (gold)
+  const cy = H*0.70 + rise;
+  const black = 'BLACK', beard = 'BEARD';
+  x.font = '800 96px Georgia, serif';
+  const wB = x.measureText(black).width, wD = x.measureText(beard).width;
+  const gap = 10, total = wB + gap + wD, sx = W/2 - total/2;
+  x.fillStyle = '#f6f1ff'; x.textAlign = 'left';
+  x.fillText(black, sx, cy);
+  x.fillStyle = GOLD;
+  x.fillText(beard, sx + wB + gap, cy);
+  // gold underline sweep
+  x.shadowBlur = 0;
+  x.strokeStyle = GOLD; x.lineWidth = 3; x.globalAlpha = a*0.9;
+  x.beginPath(); x.moveTo(W/2 - total/2, cy+62); x.lineTo(W/2 - total/2 + total*a, cy+62); x.stroke();
+  x.restore();
+
+  // subtitle 4.6s+
+  const a2 = Math.min(1, Math.max(0, (t-4.6)/1.1));
+  if(a2>0){
+    x.save(); x.globalAlpha = a2;
+    x.textAlign='center'; x.textBaseline='middle';
+    x.font = '600 23px Georgia, serif';
+    x.fillStyle = '#c9b7e6';
+    x.fillText('Y A M I   Y A M I   T O O L K I T   ·   A U T H O R I Z E D   T E S T I N G', W/2, H*0.70+92);
+    x.restore();
+  }
+}
+
+function frame(now){
+  if(t0===null) t0 = now;
+  let t = (now - t0)/1000;
+  const END = 8.2;
+  const held = Math.min(t, END);
+
+  // --- background storm gradient ---
+  const g = x.createRadialGradient(W/2, H*0.32, 60, W/2, H*0.4, H*1.1);
+  g.addColorStop(0, '#241038'); g.addColorStop(0.5, '#120a22'); g.addColorStop(1, '#05030a');
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+
+  // --- fog ---
+  for(const f of fog){
+    const fx = f.x + Math.sin(held*f.sp + f.ph)*60;
+    const fy = f.y + Math.cos(held*f.sp*0.7 + f.ph)*22;
+    const rg = x.createRadialGradient(fx,fy,0,fx,fy,f.r);
+    rg.addColorStop(0,'rgba(120,90,170,0.10)'); rg.addColorStop(1,'rgba(120,90,170,0)');
+    x.fillStyle = rg; x.beginPath(); x.arc(fx,fy,f.r,0,7); x.fill();
+  }
+
+  // --- rain ---
+  x.strokeStyle = 'rgba(190,200,230,0.22)'; x.lineWidth = 1.4;
+  x.beginPath();
+  for(const d of rain){
+    const y = (d.y + held*d.sp) % (H+40) - 20;
+    const dx = d.len*0.4;
+    x.moveTo(d.x, y); x.lineTo(d.x - dx, y + d.len);
+  }
+  x.stroke();
+
+  // --- skull: fade/scale in 1.3s -> 2.6s, gentle breathing after ---
+  const sa = Math.min(1, Math.max(0, (held-1.3)/1.3));
+  if(sa>0){
+    const s = (0.72 + 0.28*sa) + Math.sin(held*0.9)*0.006*sa;
+    const glow = 0.4 + lightningAmt(held)*0.9;
+    skull(W/2, H*0.36, s*1.55, sa, glow);
+  }
+
+  // --- title ---
+  titleText(held);
+
+  // --- lightning overlay ---
+  const la = lightningAmt(held);
+  if(la>0){ x.fillStyle = 'rgba(224,230,255,'+la+')'; x.fillRect(0,0,W,H); }
+
+  // --- vignette ---
+  const vg = x.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.95);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.72)');
+  x.fillStyle = vg; x.fillRect(0,0,W,H);
+
+  // fade to black at very end for clean cut into the tour
+  if(held > END-0.5){
+    x.fillStyle = 'rgba(0,0,0,'+Math.min(1,(held-(END-0.5))/0.5)+')'; x.fillRect(0,0,W,H);
+  }
+
+  window.__t = t;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
