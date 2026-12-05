@@ -38,7 +38,7 @@ def _get(url, headers=None, timeout=45):
 
 
 def fetch_kev(limit):
-    print(f"  CISA KEV: {KEV_URL}")
+    print(f"  CISA KEV: {KEV_URL}", file=sys.stderr)
     data = _get(KEV_URL)
     items = sorted(data.get("vulnerabilities", []), key=lambda v: v.get("dateAdded", ""), reverse=True)
     out = []
@@ -67,7 +67,7 @@ def fetch_kev(limit):
             "source": "cisa-kev",
             "scan": None,
         })
-    print(f"    got {len(out)} entries")
+    print(f"    got {len(out)} entries", file=sys.stderr)
     return out
 
 
@@ -78,11 +78,11 @@ def fetch_nvd(days, limit):
     fmt = "%Y-%m-%dT%H:%M:%S.000"
     url = (f"{NVD_URL}?pubStartDate={start.strftime(fmt)}&pubEndDate={end.strftime(fmt)}"
            f"&cvssV3Severity=CRITICAL&resultsPerPage={min(limit,100)}")
-    print(f"  NVD recent CRITICAL ({days}d): {url}")
+    print(f"  NVD recent CRITICAL ({days}d): {url}", file=sys.stderr)
     try:
         data = _get(url, headers={"apiKey": key} if key else None)
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
-        print(f"    NVD fetch skipped ({e}). CISA KEV + seed still apply.")
+        print(f"    NVD fetch skipped ({e}). CISA KEV + seed still apply.", file=sys.stderr)
         return []
     out = []
     for item in data.get("vulnerabilities", [])[:limit]:
@@ -103,7 +103,7 @@ def fetch_nvd(days, limit):
             "refs": [f"https://nvd.nist.gov/vuln/detail/{cid}"] + refs,
             "source": "nvd", "scan": None,
         })
-    print(f"    got {len(out)} entries")
+    print(f"    got {len(out)} entries", file=sys.stderr)
     return out
 
 
@@ -133,6 +133,8 @@ def build_js(catalog):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true",
+                    help="dry run: fetch and report NEW advisories without writing any file")
     ap.add_argument("--no-fetch", action="store_true", help="rebuild web data from catalog.json only")
     ap.add_argument("--kev-limit", type=int, default=30)
     ap.add_argument("--nvd-days", type=int, default=14)
@@ -140,6 +142,28 @@ def main():
     args = ap.parse_args()
 
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+
+    if args.check:
+        # Dry run: report what WOULD be added; touch nothing. Silent when nothing is new
+        # (so a script-mode loop treats an empty run as a quiet tick).
+        have = {e["id"] for e in catalog["entries"]}
+        fetched = []
+        try:
+            fetched += fetch_kev(args.kev_limit)
+        except Exception as e:  # noqa: BLE001
+            print(f"  KEV fetch failed ({e}); continuing.", file=sys.stderr)
+        fetched += fetch_nvd(args.nvd_days, args.nvd_limit)
+        new = [e for e in fetched if e["id"] not in have]
+        if not new:
+            return
+        new.sort(key=lambda e: (e["severity"] != "critical", e.get("added", "")), reverse=True)
+        print(f"{len(new)} new advisory(ies) available to add to the Blackbeard catalog:")
+        for e in new[:15]:
+            print(f"  [{e['severity']}] {e['added']} {e['id']} ({e['source']}) — {e['title'][:90]}")
+        if len(new) > 15:
+            print(f"  …and {len(new) - 15} more.")
+        print("\nRun `python -I refresh.py` to merge them and rebuild the console data.")
+        return
 
     if not args.no_fetch:
         print("Fetching advisories …")
