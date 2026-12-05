@@ -100,20 +100,40 @@
       return;
     }
     ring.classList.remove("center"); card.classList.remove("center");
-    target.scrollIntoView({ block: "center", behavior: "smooth" });
-    // measure after scroll settles
-    setTimeout(function () {
+    // Instant scroll (no smooth-scroll race); the ring's CSS transition still
+    // glides it to the measured spot. Measure once layout has settled.
+    target.scrollIntoView({ block: "center", behavior: "auto" });
+    function measure() {
+      var head = document.querySelector(".top");
+      var headerH = head ? head.getBoundingClientRect().bottom : 0;
       var r = target.getBoundingClientRect(), pad = 8;
-      ring.style.left = (r.left - pad) + "px";
-      ring.style.top = (r.top - pad) + "px";
-      ring.style.width = (r.width + pad * 2) + "px";
-      ring.style.height = (r.height + pad * 2) + "px";
-      var cw = Math.min(360, window.innerWidth - 32), ch = card.offsetHeight || 190;
-      var below = r.bottom + 14, above = r.top - ch - 14;
-      var top = (below + ch < window.innerHeight) ? below : (above > 10 ? above : Math.max(10, window.innerHeight - ch - 10));
-      var left = Math.min(Math.max(12, r.left), window.innerWidth - cw - 12);
-      card.style.left = left + "px"; card.style.top = top + "px";
-    }, 260);
+      // Never let the spotlight climb into the sticky header.
+      var top0 = Math.max(headerH + 6, r.top - pad);
+      var maxH = window.innerHeight - top0 - 6;
+      var h = Math.min(r.height + pad * 2, maxH);
+      // Cap a very tall target (e.g. the tool-list column) so the spotlight
+      // reads as a focused region instead of a full-height bar.
+      var cap = Math.min(maxH, Math.round(window.innerHeight * 0.52));
+      if (h > cap) h = cap;
+      var left = Math.max(6, r.left - pad);
+      var w = Math.min(r.width + pad * 2, window.innerWidth - left - 6);
+      ring.style.left = left + "px"; ring.style.top = top0 + "px";
+      ring.style.width = w + "px"; ring.style.height = h + "px";
+      // Caption card: prefer to the right of the ring, else below, else above.
+      var cw = Math.min(360, window.innerWidth - 32), ch = card.offsetHeight || 200;
+      var cx, cy;
+      if (left + w + 16 + cw <= window.innerWidth - 12) {
+        cx = left + w + 16;
+        cy = Math.min(Math.max(headerH + 8, top0), window.innerHeight - ch - 10);
+      } else if (top0 + h + 14 + ch <= window.innerHeight - 8) {
+        cx = Math.min(left, window.innerWidth - cw - 12); cy = top0 + h + 14;
+      } else {
+        cx = Math.min(left, window.innerWidth - cw - 12);
+        cy = Math.max(headerH + 8, top0 - ch - 14);
+      }
+      card.style.left = Math.max(12, cx) + "px"; card.style.top = cy + "px";
+    }
+    requestAnimationFrame(function () { requestAnimationFrame(measure); });
   }
 
   function render() {
