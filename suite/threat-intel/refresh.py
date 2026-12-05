@@ -134,7 +134,9 @@ def build_js(catalog):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true",
-                    help="dry run: fetch and report NEW advisories without writing any file")
+                    help="dry run: fetch and report NEW advisories without writing any catalog/web file")
+    ap.add_argument("--state-file", default=None,
+                    help="with --check: a cursor file of already-reported IDs; only report unseen ones (and append them)")
     ap.add_argument("--no-fetch", action="store_true", help="rebuild web data from catalog.json only")
     ap.add_argument("--kev-limit", type=int, default=30)
     ap.add_argument("--nvd-days", type=int, default=14)
@@ -153,9 +155,18 @@ def main():
         except Exception as e:  # noqa: BLE001
             print(f"  KEV fetch failed ({e}); continuing.", file=sys.stderr)
         fetched += fetch_nvd(args.nvd_days, args.nvd_limit)
-        new = [e for e in fetched if e["id"] not in have]
+        seen = set()
+        statep = Path(args.state_file) if args.state_file else None
+        if statep and statep.exists():
+            seen = {ln.strip() for ln in statep.read_text(encoding="utf-8").splitlines() if ln.strip()}
+        new = [e for e in fetched if e["id"] not in have and e["id"] not in seen]
         if not new:
             return
+        if statep:  # remember what we're about to report so we don't repeat it
+            statep.parent.mkdir(parents=True, exist_ok=True)
+            with statep.open("a", encoding="utf-8") as fh:
+                for e in new:
+                    fh.write(e["id"] + "\n")
         new.sort(key=lambda e: (e["severity"] != "critical", e.get("added", "")), reverse=True)
         print(f"{len(new)} new advisory(ies) available to add to the Blackbeard catalog:")
         for e in new[:15]:
